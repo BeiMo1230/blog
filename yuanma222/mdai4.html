@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>神秘万圣节礼物🎃</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #1a1a1a;
+            --subtext: #4d4d4d;
+            --border: #e5e5e5;
+            --shadow-heavy: 0 20px 48px rgba(0, 0, 0, 0.16);
+            --overlay: rgba(0, 0, 0, 0.4);
+            --accent: #0078d4;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 50%, #dfe7f0 100%);
+            color: var(--text);
+            font-family: "Noto Sans SC", sans-serif;
+            overflow: hidden;
+        }
+        #popup-layer { position: fixed; inset: 0; pointer-events: none; }
+
+        /* 入场弹窗 */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: var(--overlay);
+            display: grid; place-items: center; z-index: 9999;
+        }
+        .modal {
+            width: min(92vw, 520px); background: #fff; border: 1px solid var(--border);
+            border-radius: 8px; box-shadow: var(--shadow-heavy); overflow: hidden;
+            animation: modal-appear 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .modal .titlebar {
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 14px; background: #f3f3f3; border-bottom: 1px solid var(--border);
+        }
+        .modal .titlebar .icon { font-size: 18px; }
+        .modal .titlebar .title { font-weight: 700; }
+        .modal .content { padding: 16px 16px 8px; color: var(--subtext); }
+        .modal .actions {
+            padding: 0 16px 16px; display: flex; gap: 10px; justify-content: flex-end;
+        }
+        .btn {
+            height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--border);
+            cursor: pointer; font-weight: 600; background: #f7f7f7;
+        }
+        .btn.primary { background: var(--accent); color: #fff; border-color: #0a6ecf; }
+        .btn:hover { filter: brightness(0.98); }
+        .btn.primary:hover { filter: brightness(1.05); }
+        .btn:active { transform: translateY(1px); }
+
+        /* 提示弹窗 */
+        .popup {
+            position: absolute; width: 230px; background: #fff; border: 1px solid var(--border);
+            border-radius: 7px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            font-size: 13px; overflow: hidden; pointer-events: none; user-select: none;
+            transition: opacity 0.5s ease;
+        }
+        .popup .header {
+            display: flex; align-items: center; gap: 4px;
+            padding: 3px 8px; background: #f3f3f3; border-bottom: 1px solid var(--border);
+        }
+        .popup .header .title { font-weight: 800; font-size: 11px; }
+        .popup .content {
+            padding: 6px 10px; font-size: 18px; font-weight: 600;
+            text-align: center; line-height: 1.25;
+        }
+        /* 弹窗主题色 */
+        .popup.theme-blue .header { background: #e3f2fd; border-bottom-color: #bbdefb; }
+        .popup.theme-blue .content { background: #f1f8ff; }
+        .popup.theme-orange .header { background: #fff3e0; border-bottom-color: #ffe0b2; }
+        .popup.theme-orange .content { background: #fffaf3; }
+        .popup.theme-purple .header { background: #f3e5f5; border-bottom-color: #e1bee7; }
+        .popup.theme-purple .content { background: #faf5fc; }
+
+        /* 右下角小球 */
+        #float-balls {
+            position: fixed; right: 30px; bottom: 30px;
+            display: flex; flex-direction: column; gap: 15px; z-index: 10000;
+        }
+        .float-ball {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.9);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; text-decoration: none; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .float-ball span { color: #1a1a1a; font-size: 12px; font-weight: 600; }
+        .float-ball:hover { background: rgba(255,255,255,0.85); transform: scale(1.1); }
+        .float-ball:active { transform: scale(0.95); }
+
+        /* 动画 */
+        @keyframes modal-appear {
+            0% { opacity: 0; transform: scale(0.7) translateY(-20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes popup-from-random {
+            0% { opacity: 0; transform: scale(0.3) translate(var(--random-x), var(--random-y)); }
+            60% { opacity: 1; transform: scale(1.08) translate(0, 0); }
+            80% { transform: scale(0.95) translate(0, 0); }
+            100% { opacity: 1; transform: scale(1) translate(0, 0); }
+        }
+        .anim-top { animation: popup-from-random 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; --random-x: 0; --random-y: -50px; }
+        .anim-bottom { animation: popup-from-random 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; --random-x: 0; --random-y: 50px; }
+        .anim-left { animation: popup-from-random 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; --random-x: -50px; --random-y: 0; }
+        .anim-right { animation: popup-from-random 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; --random-x: 50px; --random-y: 0; }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .popup { width: min(230px, 85vw); }
+            .popup .content { font-size: 16px; }
+            #float-balls { right: 20px; bottom: 20px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 入场弹窗 -->
+        <div class="modal-backdrop" id="start-backdrop">
+            <div class="modal">
+                <div class="titlebar"><span class="icon">🎃</span><span class="title">万圣节礼物</span></div>
+                <div class="content">您有一份万圣节礼物，确定要打开吗？</div>
+                <div class="actions"><button class="btn primary" id="confirm-btn">确定</button></div>
+            </div>
+        </div>
+        <div id="popup-layer"></div>
+        <!-- 右下角小球 -->
+        <div id="float-balls" style="display: none;">
+            <a href="https://pan.quark.cn/s/ed9d639c90b9" target="_blank" class="float-ball" id="ball-more">
+                <span>更多</span>
+            </a>
+        </div>
+    </div>
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" preload="auto">
+        <source src="https://sf5-hl-cdn-tos.douyinstatic.com/obj/ies-music/7499771397531503370.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 核心变量
+        const confirmBtn = document.getElementById('confirm-btn');
+        const startBackdrop = document.getElementById('start-backdrop');
+        const popupLayer = document.getElementById('popup-layer');
+        const floatBalls = document.getElementById('float-balls');
+        const bgMusic = document.getElementById('bgMusic');
+        
+        // 设备判断（手机/电脑）
+        const isMobile = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|Windows Phone/i.test(navigator.userAgent);
+        // 配置参数（兼顾性能）
+        const config = isMobile ? {
+            totalTime: 7000,    // 手机端7秒布满
+            initialInterval: 100, // 初始间隔（快启动）
+            minInterval: 50,    // 最小间隔（不卡顿）
+            maxPopups: 80,      // 最大弹窗数（适配屏幕）
+            duration: 2000     // 弹窗显示时长（缩短以循环）
+        } : {
+            totalTime: 15000,   // 电脑端15秒布满
+            initialInterval: 300,
+            minInterval: 150,
+            maxPopups: 120,
+            duration: 3000
+        };
+
+        // 提示文本与主题
+        const tips = ['别太累啦', '你超棒的', '保持微笑', '我想你了', '别熬夜', '加油呀', '照顾好自己', '天天开心'];
+        const themes = ['theme-blue', 'theme-orange', 'theme-purple'];
+        const animTypes = ['anim-top', 'anim-bottom', 'anim-left', 'anim-right'];
+        let tipCount = 0;
+        let popupInterval;
+
+        // 生成随机数
+        const randomNum = (min, max) => Math.floor(Math.random() * (max - min) + min);
+
+        // 优化弹窗创建（减少DOM操作）
+        function createPopup() {
+            if (tipCount >= config.maxPopups) {
+                clearInterval(popupInterval);
+                return;
+            }
+            tipCount++;
+
+            // 复用模板减少DOM创建开销
+            const popup = document.createElement('div');
+            const theme = themes[randomNum(0, themes.length)];
+            const animType = animTypes[randomNum(0, animTypes.length)];
+            const tip = tips[randomNum(0, tips.length)];
+
+            // 随机位置（避免重叠）
+            const x = randomNum(20, window.innerWidth - (isMobile ? 200 : 250));
+            const y = randomNum(20, window.innerHeight - 80);
+
+            popup.className = `popup ${theme} ${animType}`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            popup.innerHTML = `
+                <div class="header"><span class="title">提示</span></div>
+                <div class="content">💝 ${tip}</div>
+            `;
+
+            // 批量添加（优化低端机性能）
+            popupLayer.appendChild(popup);
+
+            // 自动移除
+            setTimeout(() => {
+                popup.style.opacity = '0';
+                setTimeout(() => {
+                    popup.remove();
+                    tipCount--; // 释放计数，允许新弹窗
+                }, 500);
+            }, config.duration);
+        }
+
+        // 动态调整弹窗间隔（7秒内加速布满）
+        function startPopupSchedule() {
+            let elapsed = 0;
+            const intervalStep = 200; // 每200ms调整一次间隔
+            const totalSteps = config.totalTime / intervalStep;
+            const intervalDecrement = (config.initialInterval - config.minInterval) / totalSteps;
+
+            popupInterval = setInterval(() => {
+                elapsed += intervalStep;
+                // 生成弹窗
+                createPopup();
+                // 动态加快间隔
+                if (elapsed < config.totalTime) {
+                    const newInterval = Math.max(
+                        config.initialInterval - (elapsed / intervalStep) * intervalDecrement,
+                        config.minInterval
+                    );
+                    clearInterval(popupInterval);
+                    popupInterval = setInterval(() => createPopup(), newInterval);
+                }
+            }, config.initialInterval);
+        }
+
+        // 确认按钮事件
+        confirmBtn.addEventListener('click', () => {
+            // 隐藏入场弹窗
+            startBackdrop.style.opacity = '0';
+            setTimeout(() => startBackdrop.style.display = 'none', 300);
+            
+            // 显示小球
+            floatBalls.style.display = 'flex';
+            floatBalls.classList.add('show');
+            
+            // 播放音乐（兼容移动端自动播放限制）
+            bgMusic.volume = 0.4; // 降低音量减少性能占用
+            bgMusic.play().catch(err => console.log('音乐播放失败:', err));
+            
+            // 启动弹窗调度
+            startPopupSchedule();
+        });
+    </script>
+</body>
+</html>

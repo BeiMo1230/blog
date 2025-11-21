@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+    <title>爱心~</title>
+    <style>
+        :root{ --glow-r1:10px; --glow-r2:22px; }
+        html,body{
+            height:100%;margin:0;overflow:hidden;
+            font-family:"微软雅黑",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+            transition:background 1s;
+            background:
+                radial-gradient(1200px 600px at 50% 45%, rgba(255,255,255,.65), rgba(255,255,255,0) 60%),
+                radial-gradient(circle at 50% 45%, #fff4f7 0%, #c9eaff 100%);
+        }
+        body.dark{
+            background:
+                radial-gradient(1200px 600px at 50% 45%, rgba(18,18,18,.8), rgba(0,0,0,0) 60%),
+                radial-gradient(circle at 50% 45%, #121212 0%, #000000 100%);
+            color:#eee;
+        }
+        body.dark.eco{ --glow-r1:6px; --glow-r2:14px; }
+
+        .stage{position:relative;width:100%;height:100%;}
+
+        .msg{
+            position:absolute;left:50%;top:50%;
+            padding:10px 16px;border-radius:16px;
+            color:#fff;font-weight:700;
+            font-size:clamp(14px,3vmin,22px);
+            text-shadow:0 2px 8px rgba(0,0,0,.28);
+            opacity:0;
+            transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.75) rotate(var(--rot));
+            animation: flight var(--dur) cubic-bezier(.25,.7,.3,1) var(--delay) both;
+            box-shadow:0 8px 26px rgba(0,0,0,.22);
+            will-change: transform, opacity;
+            background: var(--bg);
+        }
+        body.dark .msg{
+            box-shadow:none;
+            filter: drop-shadow(0 0 var(--glow-r1) var(--glow1, rgba(0,0,0,0)))
+                    drop-shadow(0 0 var(--glow-r2) var(--glow2, rgba(0,0,0,0)));
+        }
+
+        @keyframes flight{
+            0%{
+                opacity:0;
+                transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.75) rotate(var(--rot));
+            }
+            18%{ opacity:1; }
+            45%{
+                transform:translate(-50%,-50%) translate(calc(var(--dx)*.2),calc(var(--dy)*.2)) scale(1.06);
+            }
+            70%{
+                transform:translate(-50%,-50%) translate(calc(var(--dx)*1.15),calc(var(--dy)*1.15)) scale(.95) rotate(var(--rot));
+            }
+            88%{
+                transform:translate(-50%,-50%) translate(calc(var(--heart-x)*.6),calc(var(--heart-y)*.6)) scale(.9) rotate(var(--heart-rot));
+            }
+            100%{
+                opacity:1;
+                transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1) rotate(var(--heart-rot));
+            }
+        }
+
+        .msg::before,.msg::after{
+            content:''; position:absolute; left:50%; top:0;
+            background:inherit;
+            border-radius:50px 50px 0 0;
+            width:22px; height:34px; opacity:0;
+            transition:opacity .28s ease;
+            transform-origin:0 100%; transform:rotate(-45deg); z-index:0;
+        }
+        .msg::after{
+            left:0; transform-origin:100% 100%; transform:rotate(45deg);
+        }
+        .msg.heart-mode{ color:#fff; }
+        .msg .text{ position:relative; z-index:1; }
+        .msg.heart-mode::before,.msg.heart-mode::after{ opacity:1; }
+
+        .msg.locked{
+            animation:none;
+            transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1) rotate(var(--heart-rot));
+            opacity:1;
+        }
+        .msg.locked.pulse{ animation:pulse 2.2s ease-in-out 1; }
+        .msg.locked::before,.msg.locked::after{ display:none; }
+        body.dark .msg.locked{ filter:none; }
+        .msg.locked .text{ text-shadow:0 1px 2px rgba(0,0,0,.12); }
+
+        @keyframes pulse{
+            0%,100%{ transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1); }
+            50%   { transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1.08); }
+        }
+
+        /* 爆炸动画（核心破碎效果） */
+        .msg.burst{ animation: burst 1.4s cubic-bezier(.17,.6,.2,1) forwards; }
+        @keyframes burst{
+            0%{ opacity:1; transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1); filter:blur(0); }
+            70%{ opacity:.9; transform:translate(-50%,-50%) translate(calc(var(--heart-x) + var(--bx)*0.7), calc(var(--heart-y) + var(--by)*0.7)) scale(.9) rotate(var(--rot)); filter:blur(.3px); }
+            100%{ opacity:0; transform:translate(-50%,-50%) translate(calc(var(--heart-x) + var(--bx)), calc(var(--heart-y) + var(--by))) scale(.7) rotate(var(--rot)); filter:blur(1px); }
+        }
+
+        .center-title{
+            position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+            font-weight:800; letter-spacing:.12em;
+            font-size:clamp(18px,4vmin,28px);
+            color:rgba(255,105,180,.7); text-shadow:0 2px 10px rgba(255,105,180,.18);
+            opacity:.0; pointer-events:none;
+            animation:titleIn 1.2s ease 0.8s both;
+        }
+        body.dark .center-title{ color:rgba(255,160,200,.9); text-shadow:0 0 18px rgba(255,130,200,.35); }
+        @keyframes titleIn{ from{opacity:0; transform:translate(-50%,-55%);} to{opacity:.95; transform:translate(-50%,-50%);} }
+
+        .controls{ position:absolute; right:18px; bottom:18px; display:flex; gap:12px; align-items:center; }
+        .btn{
+            padding:10px 14px; border:none; border-radius:10px;
+            background:rgba(255,255,255,.5); backdrop-filter:blur(8px);
+            color:#222; font-weight:600; cursor:pointer;
+            box-shadow:0 5px 20px rgba(0,0,0,.22);
+        }
+        body.dark .btn{ background:rgba(255,255,255,.15); color:#fff; }
+
+        .snow{
+            position:fixed; top:-10px; color:white;
+            user-select:none; pointer-events:none;
+            z-index:99; text-shadow:0 0 8px rgba(255,255,255,.8);
+            animation:snowfall linear forwards;
+        }
+        @keyframes snowfall{ 0%{ transform:translateY(0) rotate(0deg); opacity:1;} 100%{ transform:translateY(100vh) rotate(360deg); opacity:0;} }
+
+        #bgMusic { display: none; }
+    </style>
+</head>
+<body>
+    <div class="stage" id="stage">
+        <div class="center-title" id="title">for you ♥</div>
+    </div>
+    <div class="controls">
+        <button class="btn" id="replay">重放 / 切换背景</button>
+    </div>
+    
+    <audio id="bgMusic" loop>
+        <source src="https://lf26-music-east.douyinstatic.com/obj/ies-music-hj/7495920705440140091.mp3" type="audio/mpeg">
+        <source src="https://lf26-music-east.douyinstatic.com/obj/ies-music-hj/7495920705440140091.mp3" type="audio/ogg">
+    </audio>
+
+<script>
+const tips=[
+    '想念在风里飘','月亮为你亮','喜欢你很久了','你是我的心动','温柔落在人间',
+    '星光都为你闪','梦里有你真好','世界因你柔软','心跳为你加速','有你真好',
+    '你是独一无二的光','遇见你是浪漫的开始','晚风也温柔了','你的笑融化星海',
+    '想陪你看星星','今夜的梦给你','宇宙都在偏爱你','你是人间的奇迹',
+    '拥抱要紧一点','想你成习惯了','一瞬也是永恒','你眼里有星星','你的温柔让我沦陷',
+    '风都是甜的','为你心动不止','想成为你的例外','心有桃花一片','你是我梦里的海',
+    '想和你看海','此刻的风想你','遇见你后时间变慢','所有浪漫都与你有关',
+    '想靠近你一点','你的名字是我心事','心软是因为你','想牵你的手看日落',
+    '每次想你星星都亮了','心跳藏不住','有你世界亮一点','甜在风里也在心里'
+];
+
+const stage  = document.getElementById('stage');
+const replay = document.getElementById('replay');
+const title  = document.getElementById('title');
+// 永远隐藏中心的 for you
+if(title) title.style.display = 'none';
+const bgMusic = document.getElementById('bgMusic');
+let dark = false;
+let eco = false;
+let snowRunning = false;
+let snowFrame;
+let lastSnowTime = 0;
+let snowIntervalMs = 700;
+let snowMax = 120;
+let totalCurrent = 0;
+let lockedCount = 0;
+
+const directions = [
+    {dx:'0vw',dy:'-80vh'},{dx:'0vw',dy:'80vh'},
+    {dx:'-80vw',dy:'0vh'},{dx:'80vw',dy:'0vh'},
+    {dx:'-70vw',dy:'-70vh'},{dx:'70vw',dy:'-70vh'},
+    {dx:'-70vw',dy:'70vh'},{dx:'70vw',dy:'70vh'},
+    {dx:'0vw',dy:'-60vh'},{dx:'0vw',dy:'60vh'},
+    {dx:'-60vw',dy:'0vh'},{dx:'60vw',dy:'0vh'}
+];
+
+function rand(min,max){return Math.random()*(max-min)+min;}
+
+function hexToRgba(hex,alpha=1){
+    const h=hex.replace('#','');
+    const short=h.length===3;
+    const r=parseInt(short? h[0]+h[0] : h.slice(0,2),16);
+    const g=parseInt(short? h[1]+h[1] : h.slice(2,4),16);
+    const b=parseInt(short? h[2]+h[2] : h.slice(4,6),16);
+    return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// 将 hex 颜色朝白色方向提亮一个比例（0-1）
+function lightenHex(hex, percent){
+    const h = hex.replace('#','');
+    const short = h.length===3;
+    const r = parseInt(short? h[0]+h[0] : h.slice(0,2),16);
+    const g = parseInt(short? h[1]+h[1] : h.slice(2,4),16);
+    const b = parseInt(short? h[2]+h[2] : h.slice(4,6),16);
+    const nr = Math.min(255, Math.round(r + (255 - r) * percent));
+    const ng = Math.min(255, Math.round(g + (255 - g) * percent));
+    const nb = Math.min(255, Math.round(b + (255 - b) * percent));
+    function toHex(v){ return v.toString(16).padStart(2,'0'); }
+    return `#${toHex(nr)}${toHex(ng)}${toHex(nb)}`;
+}
+
+// 根据当前主题（dark）返回用于绘制的 rgba 颜色字符串
+function colorForMode(hex, alpha=1){
+    if(!hex) hex = '#ff758c';
+    if(dark){
+        // 深色模式下提亮色值以保证可见性
+        const light = lightenHex(hex, 0.42);
+        return hexToRgba(light, alpha);
+    }
+    return hexToRgba(hex, alpha);
+}
+
+function randomStyle(){
+    const arr=[
+        ['#ff758c','#ff7eb3'], ['#a18cd1','#fbc2eb'],
+        ['#f6d365','#fda085'], ['#84fab0','#8fd3f4'],
+        ['#f093fb','#f5576c'], ['#4facfe','#00f2fe'],
+        ['#43e97b','#38f9d7'], ['#fa709a','#fee140'],
+        ['#30cfd0','#330867'], ['#5ee7df','#b490ca']
+    ];
+    const [c1,c2]=arr[Math.floor(Math.random()*arr.length)];
+    return {
+        c1, c2,
+        bg:`linear-gradient(135deg,${c1},${c2})`,
+        glow1:hexToRgba(c1,0.55),
+        glow2:hexToRgba(c2,0.35)
+    };
+}
+
+function heartScale(){
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    let s = Math.round(minDim * 0.023);
+    s = Math.max(8, Math.min(22, s));
+    if (dark && eco) s = Math.max(8, Math.floor(s * 0.92));
+    return s;
+}
+
+function centerYOffset(){
+    const portrait = window.innerHeight > window.innerWidth;
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    return portrait ? -minDim * 0.06 : 0;
+}
+
+function heartXY(t){
+    const s = heartScale();
+    const x = s * (16 * Math.sin(t)**3);
+    const y = -s * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    return {x: x+'px', y: (y + centerYOffset())+'px'};
+}
+
+function createMsg(i,total){
+    const el = document.createElement('div');
+    el.className = 'msg';
+
+    const d = directions[Math.floor(Math.random()*directions.length)];
+    el.style.setProperty('--dx', d.dx);
+    el.style.setProperty('--dy', d.dy);
+    el.style.setProperty('--rot', rand(-55,55)+'deg');
+
+    const baseDur = dark && eco ? rand(6.2,7.6) : rand(6.8,8.6);
+    el.style.setProperty('--dur', baseDur+'s');
+    el.style.setProperty('--delay', (i*0.11 + rand(0,0.35))+'s');
+    
+    const sty = randomStyle();
+    el.style.setProperty('--bg', sty.bg);
+    el.style.setProperty('--glow1', sty.glow1);
+    el.style.setProperty('--glow2', sty.glow2);
+    // 保存配色，供后续粒子生成使用
+    el.dataset.c1 = sty.c1;
+    el.dataset.c2 = sty.c2;
+
+    const t = (i / total) * Math.PI * 2;
+    const {x,y} = heartXY(t);
+    el.style.setProperty('--heart-x', x);
+    el.style.setProperty('--heart-y', y);
+    el.style.setProperty('--heart-rot', rand(-18,18)+'deg');
+
+    const span = document.createElement('span');
+    span.className = 'text';
+    span.textContent = tips[Math.floor(Math.random()*tips.length)];
+    el.appendChild(span);
+
+    const delay = parseFloat(el.style.getPropertyValue('--delay'));
+    const dur   = parseFloat(el.style.getPropertyValue('--dur'));
+    const switchAt = delay + dur * 0.86;
+    const switchTimer = setTimeout(()=>{ el.classList.add('heart-mode'); }, switchAt*1000);
+
+    el.addEventListener('animationend',()=>{
+        clearTimeout(switchTimer);
+        el.classList.add('heart-mode','locked','pulse');
+        el.style.willChange = 'auto';
+
+        const spread = rand(140, 260);
+        const ang    = rand(0, Math.PI*2);
+        const bx = Math.cos(ang)*spread;
+        const by = Math.sin(ang)*spread;
+        el.style.setProperty('--bx', bx+'px');
+        el.style.setProperty('--by', by+'px');
+
+        lockedCount++;
+        if(lockedCount===totalCurrent) onAllLocked();
+    }, {once:true});
+
+    stage.appendChild(el);
+}
+
+function finalBurst(){
+    const starts = [];
+    stage.querySelectorAll('.msg.locked').forEach(el=>{
+        // 记录元素中心位置与颜色
+        const rect = el.getBoundingClientRect();
+        const x = rect.left + rect.width/2;
+        const y = rect.top + rect.height/2;
+        // 取第一种颜色作为粒子颜色（hex）
+        const c1 = el.dataset.c1 || '#ff758c';
+        starts.push({ x, y, color: c1 });
+
+        el.classList.remove('pulse');
+        const jitter = rand(0, 200);
+        setTimeout(()=> el.classList.add('burst'), jitter);
+        el.addEventListener('animationend',()=> el.remove(), {once:true});
+    });
+    title.style.opacity = 0;
+    return starts;
+}
+
+function play(){
+    stage.querySelectorAll('.msg').forEach(n=>n.remove());
+    title.style.opacity = 0;
+
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    let TOTAL;
+    if (minDim <= 420) {
+        TOTAL = dark ? (eco ? 80 : 110) : 150;
+    } else if (minDim <= 720) {
+        TOTAL = dark ? (eco ? 96 : 130) : 180;
+    } else {
+        TOTAL = dark ? (eco ? 96 : 140) : 200;
+    }
+    totalCurrent = TOTAL;
+    lockedCount = 0;
+    for(let i=0;i<TOTAL;i++) createMsg(i,TOTAL);
+
+    // 不显示中心标题（已隐藏）
+    playMusic();
+}
+
+function playMusic() {
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(error => {
+        console.log('音乐播放需要用户交互:', error);
+    });
+}
+
+function createSnow(){
+    const snow=document.createElement('div');
+    snow.className='snow';
+    snow.textContent='❄';
+    snow.style.left=(Math.random()*100)+'vw';
+    snow.style.fontSize=(Math.random()*12+8)+'px';
+    snow.style.opacity=(Math.random()*0.8+0.2);
+    const duration=(Math.random()*5+6);
+    snow.style.animationDuration=duration+'s';
+    document.body.appendChild(snow);
+    setTimeout(()=>snow.remove(),duration*1000);
+}
+
+function loopSnow(ts){
+    if(!lastSnowTime) lastSnowTime=ts;
+    const delta=ts-lastSnowTime;
+    if(delta>snowIntervalMs){
+        if(snowRunning){
+            const count = document.querySelectorAll('.snow').length;
+            if(count < snowMax) createSnow();
+        }
+        lastSnowTime=ts;
+    }
+    snowFrame=requestAnimationFrame(loopSnow);
+}
+
+function startSnow(){ snowRunning=true; lastSnowTime=0; loopSnow(); }
+function stopSnow(){ 
+    snowRunning=false; 
+    cancelAnimationFrame(snowFrame); 
+    document.querySelectorAll('.snow').forEach(s=>s.remove()); 
+}
+
+function decideEco(){
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 4;
+    const area = window.innerWidth * window.innerHeight;
+    return (cores <= 4) || (mem <= 4) || (area >= 2400*1440);
+}
+
+function applyMode(){
+    document.body.classList.toggle('dark', dark);
+    if(dark){
+        eco = decideEco();
+        document.body.classList.toggle('eco', eco);
+        snowIntervalMs = eco ? 800 : 500;
+        snowMax = eco ? 100 : 180;
+        startSnow();
+    }else{
+        stopSnow();
+        document.body.classList.remove('eco');
+    }
+}
+
+/* 所有元素锁定后触发破碎效果（核心修改） */
+function onAllLocked(){
+    if(dark){
+        snowIntervalMs = eco ? 700 : 400;
+        snowMax = eco ? 140 : 240;
+    }
+
+    // 延迟2秒后破碎并展示“我爱你”粒子文字特效
+    setTimeout(()=>{
+        const starts = finalBurst();
+        // 在破碎动画启动后稍微延迟，让屏幕有碎片飞散感，再生成文字粒子
+        setTimeout(()=> showLoveTextParticles('我爱你', starts), 900);
+    }, 2000);
+}
+
+/* 在屏幕上用粒子组合出文字，然后放大到屏幕中央并渐隐 */
+function showLoveTextParticles(text, startParticles){
+    // 隐藏页面中心标题，确保粒子特效在中央显现
+    if(title) title.style.opacity = 0;
+
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+
+    // 离屏 canvas 用于文字采样（参考 EasterEgg.html）
+    const c1 = document.createElement('canvas');
+    const ctx1 = c1.getContext('2d');
+
+    // 计算合适的字体大小并测量文本宽度
+    let fontSize = Math.min(Math.floor(Math.min(cw, ch) * 0.18), 240);
+    ctx1.font = `900 ${fontSize}px "微软雅黑", Arial, sans-serif`;
+    let textWidth = ctx1.measureText(text).width;
+    while (textWidth > cw - 40 && fontSize > 24) {
+        fontSize -= 6;
+        ctx1.font = `900 ${fontSize}px "微软雅黑", Arial, sans-serif`;
+        textWidth = ctx1.measureText(text).width;
+    }
+
+    c1.width = Math.ceil(textWidth);
+    c1.height = Math.ceil(fontSize * 1.4);
+    ctx1.clearRect(0,0,c1.width,c1.height);
+    ctx1.font = `900 ${fontSize}px "微软雅黑", Arial, sans-serif`;
+    ctx1.fillStyle = '#000';
+    ctx1.textBaseline = 'top';
+    ctx1.fillText(text, 0, 0);
+
+    const img = ctx1.getImageData(0,0,c1.width,c1.height).data;
+    const targets = [];
+    const fidelity = Math.max(2, Math.floor(Math.min(c1.width, c1.height) / 60));
+    for (let i = 0; i < img.length; i += 4) {
+        const alpha = img[i+3];
+        if (!alpha) continue;
+        const x = (i/4) % c1.width;
+        const y = Math.floor((i/4) / c1.width);
+        if (x % fidelity === 0 && y % fidelity === 0) {
+            targets.push({ x, y });
+        }
+    }
+
+    // 限制目标点数量
+    const MAXT = 1400;
+    if (targets.length > MAXT) {
+        for (let i = targets.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [targets[i], targets[j]] = [targets[j], targets[i]];
+        }
+        targets.length = MAXT;
+    }
+
+    // 可见 canvas（不使用半透明黑色叠层，保留原背景）
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.id = 'loveCanvas';
+    canvas.style.position = 'fixed';
+    canvas.style.left = '0';
+    canvas.style.top = '0';
+    canvas.width = cw;
+    canvas.height = ch;
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = 9999;
+    canvas.style.opacity = '1';
+    canvas.style.transition = 'transform 300ms linear, opacity 300ms linear';
+    document.body.appendChild(canvas);
+
+    // 把目标点偏移到屏幕中央
+    const offsetX = Math.floor(cw/2 - c1.width/2);
+    const offsetY = Math.floor(ch/2 - c1.height/2);
+    for (let t of targets) { t.x += offsetX; t.y += offsetY; }
+
+    // 工具函数
+    const lerp = (a,b,t) => a + (b-a)*t;
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+    // 生成碎片(shards)，起点使用传入的 startParticles（若提供），颜色取对应 start.color，否则随机屏幕位置与默认色
+    const shards = [];
+    const now = performance.now();
+    const convergence = 3000; // 汇聚时长约3秒
+
+    for (let i = 0; i < targets.length; i++){
+        const target = targets[i];
+        let sx, sy, color;
+        if (Array.isArray(startParticles) && startParticles.length > 0){
+            // 以心形爆炸产生的粒子为优先起点；循环使用颜色和起点
+            const sp = startParticles[i % startParticles.length];
+            sx = sp.x + rand(-8,8);
+            sy = sp.y + rand(-8,8);
+            // 保存原始 hex 以便在绘制时根据主题调整
+            color = null;
+            var colorHex = sp.color || '#ff7eb3';
+        } else {
+            sx = Math.random()*cw;
+            sy = Math.random()*ch;
+            color = null;
+            var colorHex = '#ff5f8c';
+        }
+
+        shards.push({
+            startX: sx, startY: sy,
+            x: sx, y: sy,
+            tx: target.x + rand(-2,2), ty: target.y + rand(-2,2),
+            colorHex: colorHex,
+            startTime: now + Math.random()*300, // small stagger
+            duration: convergence + Math.random()*300
+        });
+    }
+
+    // 动画循环：每帧清空画布（避免黑屏/拖影），更新并绘制碎片
+    function loop(nowT){
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+
+        let remaining = 0;
+        for (let i = 0; i < shards.length; i++){
+            const s = shards[i];
+            const t = Math.max(0, Math.min(1, (nowT - s.startTime) / s.duration));
+            const e = easeOutCubic(t);
+            s.x = lerp(s.startX, s.tx, e);
+            s.y = lerp(s.startY, s.ty, e);
+
+            ctx.beginPath();
+            const dispCol = colorForMode(s.colorHex || '#ff5f8c', 1);
+            ctx.fillStyle = dispCol;
+            ctx.arc(s.x, s.y, 2.2, 0, Math.PI*2);
+            ctx.fill();
+
+            if (t < 1) remaining++;
+            else {
+                // 到位后在目标处绘制像素以稳固文字形状
+                ctx.fillStyle = dark ? 'rgba(255,240,240,0.95)' : 'rgba(255,255,255,0.98)';
+                ctx.fillRect(Math.round(s.tx), Math.round(s.ty), fidelity+1, fidelity+1);
+            }
+        }
+
+        if (remaining > 0) requestAnimationFrame(loop);
+        else {
+            // 全部汇聚完成后：先静止 2 秒，然后四处发散
+            // 收集已到位的目标及颜色
+            const arrived = shards.map(s=>({ x: s.tx, y: s.ty, colorHex: s.colorHex }));
+
+            setTimeout(()=>{
+                // 生成发散粒子，数量与目标数成比例，限制上限防卡顿
+                const MAX_PARTS = Math.min(1000, Math.max(300, targets.length * 2));
+                const parts = [];
+                for(let i=0;i<MAX_PARTS;i++){
+                    const a = arrived[Math.floor(Math.random()*arrived.length)];
+                    const angle = Math.random()*Math.PI*2;
+                    const speed = 2 + Math.random()*6;
+                    parts.push({
+                        x: a.x,
+                        y: a.y,
+                        vx: Math.cos(angle)*speed,
+                        vy: Math.sin(angle)*speed - rand(0,2),
+                        life: 800 + Math.random()*1200,
+                        age: 0,
+                        colorHex: a.colorHex,
+                        r: 1 + Math.random()*2
+                    });
+                }
+
+                const startDisp = performance.now();
+                function dispLoop(nowD){
+                    ctx.clearRect(0,0,canvas.width, canvas.height);
+
+                    // 先把文字像素稳固绘制一次（白色像素），让文字在发散瞬间仍可见
+                    for (let j=0;j<arrived.length;j++){
+                        const p = arrived[j];
+                        ctx.fillStyle = dark ? 'rgba(255,240,240,0.95)' : 'rgba(255,255,255,0.98)';
+                        ctx.fillRect(Math.round(p.x), Math.round(p.y), fidelity+1, fidelity+1);
+                    }
+
+                    let alive = 0;
+                    for(let k=parts.length-1;k>=0;k--){
+                        const q = parts[k];
+                        const dt = 16; // not using exact dt for simplicity
+                        q.age += dt;
+                        // simple physics
+                        q.vy += 0.06; // gravity
+                        q.vx *= 0.996;
+                        q.vy *= 0.996;
+                        q.x += q.vx;
+                        q.y += q.vy;
+
+                        const alpha = Math.max(0, 1 - q.age / q.life);
+                        ctx.beginPath();
+                        const fillCol = colorForMode(q.colorHex || '#ff5f8c', alpha);
+                        ctx.fillStyle = fillCol;
+                        ctx.arc(q.x, q.y, q.r, 0, Math.PI*2);
+                        ctx.fill();
+
+                        if(q.age < q.life && q.x > -50 && q.x < canvas.width+50 && q.y > -50 && q.y < canvas.height+50){
+                            alive++;
+                        } else {
+                            parts.splice(k,1);
+                        }
+                    }
+
+                    if(alive>0) requestAnimationFrame(dispLoop);
+                    else {
+                        // 发散结束后淡出画布
+                        const fadeDur = 600;
+                        const s = performance.now();
+                        function fade(nowF){
+                            const p = Math.min(1, (nowF - s) / fadeDur);
+                            canvas.style.opacity = 1 - p;
+                            if(p < 1) requestAnimationFrame(fade);
+                            else canvas.remove();
+                        }
+                        requestAnimationFrame(fade);
+                    }
+                }
+
+                requestAnimationFrame(dispLoop);
+            }, 2000);
+        }
+    }
+
+    // 启动动画（立即）
+    requestAnimationFrame(loop);
+
+    // 清理旧的 canvas（如果存在），但不影响当前的
+    setTimeout(()=>{
+        const existing = document.getElementById('loveCanvas');
+        if(existing && existing !== canvas) existing.remove();
+    }, 50);
+}
+
+// 初始播放
+play();
+
+// 重放按钮事件
+replay.onclick = ()=>{ 
+    dark = !dark; 
+    applyMode(); 
+    play(); 
+};
+
+// 窗口大小变化防抖重绘
+let resizeTimer;
+window.addEventListener('resize', ()=>{ 
+    clearTimeout(resizeTimer); 
+    resizeTimer = setTimeout(()=> play(), 150); 
+});
+
+// 首次点击触发音乐播放（解决浏览器限制）
+document.addEventListener('click', () => {
+    if (bgMusic.paused) {
+        playMusic();
+    }
+}, { once: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>北陌的小屋 / 爱心</title>
+<style>
+  /* 基础样式保持不变 */
+  html,body{height:100%;margin:0;font-family:"Microsoft YaHei",sans-serif;overflow:hidden;background:radial-gradient(circle at 50% 45%, #fef6f9 0%, #cbeeff 100%);transition:background 1s;color:#222;}
+  body.dark{ background: radial-gradient(circle at 50% 45%, #121212 0%, #000000 100%); color:#eee; }
+  .app { position:relative;width:100%;height:100%; }
+  .page{ position:absolute;left:0;top:0;width:100%;height:100%;display:none; }
+  .page.active{ display:block; }
+  
+  /* 共享控件样式 */
+  .shared-controls{ position:fixed; left:12px; bottom:12px; z-index:9999; display:flex; gap:10px; align-items:center; }
+  .shared-controls .play-btn{ padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.6);border:none;cursor:pointer; font-weight:600;}
+  body.dark .shared-controls .play-btn{ background:rgba(255,255,255,0.12); color:#fff; }
+  
+  /* 页面A样式 */
+  .page-a .stage{ position:relative; width:100%; height:100%; overflow:hidden; }
+  .page-a .msg{
+    position:absolute; left:50%; top:50%;
+    padding:1em 1.6em; border-radius:18px; color:#fff; font-weight:700;
+    font-size: clamp(16px, 3.5vmin, 28px);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    opacity:0; transform: translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(0.7) rotate(var(--rot));
+    animation: fly var(--dur) cubic-bezier(0.25,0.7,0.3,1) both;
+    box-shadow:0 8px 26px rgba(0,0,0,0.25); text-align:center; pointer-events:none;
+    filter: drop-shadow(0 0 6px var(--glow1, rgba(0,0,0,0))) drop-shadow(0 0 14px var(--glow2, rgba(0,0,0,0)));
+  }
+  @keyframes fly{
+    0%{opacity:0; transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.7) rotate(var(--rot));}
+    15%{opacity:1;}
+    55%{opacity:1; transform:translate(-50%,-50%) translate(calc(var(--dx)*0.1), calc(var(--dy)*0.1)) scale(1.02);}
+    90%{opacity:1; transform:translate(-50%,-50%) translate(0,0) scale(1) rotate(0deg);}
+    100%{opacity:0; transform:translate(-50%,-50%) translate(0,0) scale(1.03);}
+  }
+  .page-a .controls{ position:fixed; right:4vw; bottom:4vh; display:flex; gap:12px; align-items:center; z-index:50; }
+  
+  /* 页面B核心样式 - 全屏爆开效果 */
+  .page-b .stage{ position:relative; width:100%; height:100%; overflow:hidden; }
+  
+  /* 中心文字样式 */
+  .page-b .center-title{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-weight:800; letter-spacing:.12em; font-size:clamp(18px,4vmin,28px);
+    color:rgba(255,105,180,.7); text-shadow:0 2px 10px rgba(255,105,180,.18); 
+    z-index: 5; /* 确保文字在气泡下方，方便被遮挡 */
+  }
+  .page-b .center-title.pop{
+    animation: titlePop 900ms cubic-bezier(.2,.9,.3,1) both;
+    text-shadow:0 6px 26px rgba(255,105,180,.35), 0 0 18px rgba(255,120,180,.18);
+  }
+  @keyframes titlePop{
+    0%{ transform: translate(-50%,-50%) scale(.88); opacity:0; filter:blur(2px); }
+    40%{ transform: translate(-50%,-50%) scale(1.18); opacity:1; filter:blur(0); }
+    70%{ transform: translate(-50%,-50%) scale(.96); }
+    100%{ transform: translate(-50%,-50%) scale(1); opacity:1; }
+  }
+  
+  /* 气泡样式 - 优化全屏爆开效果 */
+  .page-b .msg{
+    position:absolute; left:50%; top:50%;
+    padding:10px 16px; border-radius:16px; color:#fff; font-weight:700;
+    font-size:clamp(14px,3vmin,22px); text-shadow:0 2px 8px rgba(0,0,0,.28);
+    opacity:0; transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.75) rotate(var(--rot));
+    animation: flight var(--dur) cubic-bezier(.25,.7,.3,1) var(--delay) both;
+    box-shadow:0 8px 26px rgba(0,0,0,.22); background:var(--bg, #fff);
+    will-change: transform, opacity;
+    z-index: 10; /* 气泡在文字上方，确保能遮挡 */
+  }
+  @keyframes flight{
+    0%{ opacity:0; transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.75) rotate(var(--rot)); }
+    18%{ opacity:1; }
+    45%{ transform:translate(-50%,-50%) translate(calc(var(--dx)*.2),calc(var(--dy)*.2)) scale(1.06); }
+    70%{ transform:translate(-50%,-50%) translate(calc(var(--dx)*1.15),calc(var(--dy)*1.15)) scale(.95) rotate(var(--rot)); }
+    88%{ transform:translate(-50%,-50%) translate(calc(var(--heart-x)*.6),calc(var(--heart-y)*.6)) scale(.9) rotate(var(--heart-rot)); }
+    100%{ opacity:1; transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1) rotate(var(--heart-rot)); }
+  }
+  
+  /* 全屏爆开动画 - 核心修改 */
+  .burst{ 
+    animation: burstAnim 0.8s cubic-bezier(0.2, 0.85, 0.3, 1.1) forwards !important;
+    z-index: 20 !important; /* 爆开时在最上层，确保遮挡文字 */
+  }
+  @keyframes burstAnim{
+    0% { 
+      transform: translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1) rotate(var(--heart-rot)); 
+      opacity:1;
+    }
+    50% { 
+      opacity:1; /* 爆开过程中保持可见，确保遮挡 */
+    }
+    100% { 
+      transform: translate(-50%,-50%) translate(var(--bx),var(--by)) scale(1.2); 
+      opacity:0;
+    }
+  }
+  
+  .pulse{ animation: pulseAnim 1s infinite; }
+  @keyframes pulseAnim{ 0%{ transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)} }
+  
+  /* 雪花样式 */
+  .snow{ position:fixed; top:-10px; color:white; user-select:none; pointer-events:none; z-index:99; text-shadow:0 0 8px rgba(255,255,255,.8); animation:snowfall linear forwards;}
+  @keyframes snowfall{ 0%{ transform:translateY(0) rotate(0deg); opacity:1;} 100%{ transform:translateY(100vh) rotate(360deg); opacity:0;} }
+  
+  /* 音频与按钮样式 */
+  #bg-audio{ position:fixed; left:12px; bottom:60px; z-index:9998; width:220px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.18); }
+  @media (max-width:480px){ #bg-audio{ width:160px; left:8px; bottom:56px; } }
+  .btn{ padding:0.7em 1.2em; border:none; border-radius:12px; background:rgba(255,255,255,0.4); backdrop-filter:blur(8px); color:#222; font-weight:600; cursor:pointer; box-shadow:0 5px 20px rgba(0,0,0,0.25); }
+  body.dark .btn{ background:rgba(255,255,255,0.15); color:#fff; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- 页面 A: 北陌的小屋 -->
+    <section id="pageA" class="page page-a active" aria-hidden="false">
+      <div class="stage" id="stageA"></div>
+      <div class="controls">
+        <button class="btn" id="themeBtn">切换到 爱心</button>
+        <button class="btn" id="replayA">重播 / 切换背景</button>
+      </div>
+    </section>
+    <!-- 页面 B: 爱心 -->
+    <section id="pageB" class="page page-b" aria-hidden="true">
+      <div class="stage" id="stageB">
+        <div class="center-title" id="titleB">for you ♥</div>
+      </div>
+      <div class="controls" style="position:fixed;right:18px;bottom:18px;">
+        <button class="btn" id="backBtn">返回 北陌</button>
+        <button class="btn" id="replayB">重放 / 切换背景</button>
+      </div>
+    </section>
+  </div>
+  
+  <audio id="bg-audio" src="https://sf5-hl-cdn-tos.douyinstatic.com/obj/ies-music/7499771397531503370.mp3" loop preload="auto" autoplay playsinline></audio>
+  <div class="shared-controls">
+    <button id="togglePlay" class="play-btn">播放/暂停</button>
+  </div>
+  
+<script>
+/* 共享音乐控制 */
+const audio = document.getElementById('bg-audio');
+const togglePlayBtn = document.getElementById('togglePlay');
+togglePlayBtn.addEventListener('click', ()=>{
+  if (audio.paused) audio.play().catch(()=>{});
+  else audio.pause();
+});
+document.addEventListener('DOMContentLoaded', ()=>{ audio.play().catch(()=>{}); });
+function tryPlayAudioOnGesture() {
+  audio.play().catch(()=>{});
+  window.removeEventListener('click', tryPlayAudioOnGesture);
+  window.removeEventListener('touchend', tryPlayAudioOnGesture);
+}
+window.addEventListener('click', tryPlayAudioOnGesture, {passive:true});
+window.addEventListener('touchend', tryPlayAudioOnGesture, {passive:true});
+
+/* 页面 A 逻辑 */
+(() => {
+  const tips = [
+    "今天开心点","我好想你","要好好照顾自己","你是最棒的","记得多喝热水","早点休息","笑一个吧",
+    "生活要有小惊喜","我会一直在","不要害怕","记得吃早餐","今天也要元气满满","出门注意安全",
+    "保持微笑","你值得被爱","希望你一切顺利","天气转凉记得添衣","心情要好好的","一切都会变好的"
+  ];
+  const stage = document.getElementById('stageA');
+  const replay = document.getElementById('replayA');
+  const themeBtn = document.getElementById('themeBtn');
+  let lastMsgTime = 0;
+  let msgFrame = null;
+  let snowFrame = null;
+  let lastSnowTime = 0;
+  let snowRunning = false;
+  const directions = [
+    {dx:'0vw', dy:'-80vh'}, {dx:'0vw', dy:'80vh'},
+    {dx:'-80vw', dy:'0vh'}, {dx:'80vw', dy:'0vh'},
+    {dx:'-70vw', dy:'-70vh'}, {dx:'70vw', dy:'-70vh'},
+    {dx:'-70vw', dy:'70vh'}, {dx:'70vw', dy:'70vh'}
+  ];
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+  function hexToRgba(hex, alpha = 1) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.length === 3 ? h[0]+h[0] : h.slice(0,2), 16);
+    const g = parseInt(h.length === 3 ? h[1]+h[1] : h.slice(2,4), 16);
+    const b = parseInt(h.length === 3 ? h[2]+h[2] : h.slice(4,6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+  function randomStyle() {
+    const palettes = [
+      ['#ff758c','#ff7eb3'], ['#a18cd1','#fbc2eb'],
+      ['#f6d365','#fda085'], ['#84fab0','#8fd3f4'],
+      ['#f093fb','#f5576c'], ['#4facfe','#00f2fe']
+    ];
+    const c = palettes[Math.floor(Math.random() * palettes.length)];
+    return {
+      bg: `linear-gradient(135deg, ${c[0]}, ${c[1]})`,
+      glow1: hexToRgba(c[0], 0.45),
+      glow2: hexToRgba(c[1], 0.25)
+    };
+  }
+  function createMsgA() {
+    const el = document.createElement('div');
+    el.className = 'msg';
+    const d = directions[Math.floor(Math.random() * directions.length)];
+    el.style.setProperty('--dx', d.dx);
+    el.style.setProperty('--dy', d.dy);
+    el.style.setProperty('--rot', rand(-60, 60) + 'deg');
+    el.style.setProperty('--dur', (rand(6, 8)) + 's');
+    const sty = randomStyle();
+    el.style.background = sty.bg;
+    el.style.setProperty('--glow1', sty.glow1);
+    el.style.setProperty('--glow2', sty.glow2);
+    el.textContent = tips[Math.floor(Math.random() * tips.length)];
+    el.addEventListener('animationend', () => el.remove());
+    stage.appendChild(el);
+  }
+  function loopMessagesA(timestamp) {
+    if (!lastMsgTime) lastMsgTime = timestamp;
+    const delta = timestamp - lastMsgTime;
+    if (delta > 600) {
+      for (let i = 0; i < 3; i++) createMsgA();
+      lastMsgTime = timestamp;
+    }
+    msgFrame = requestAnimationFrame(loopMessagesA);
+  }
+  function stopMessagesA() {
+    if (msgFrame) cancelAnimationFrame(msgFrame);
+    stage.querySelectorAll('.msg').forEach(m => m.remove());
+  }
+  function createSnow() {
+    const snow = document.createElement('div');
+    snow.className = 'snow'; snow.textContent = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.fontSize = Math.random() * 12 + 8 + 'px';
+    snow.style.opacity = Math.random() * 0.8 + 0.2;
+    const duration = Math.random() * 5 + 6;
+    snow.style.animationDuration = duration + 's';
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), duration * 1000);
+  }
+  function loopSnow(timestamp) {
+    if (!lastSnowTime) lastSnowTime = timestamp;
+    const delta = timestamp - lastSnowTime;
+    if (delta > 400) {
+      if (snowRunning) createSnow();
+      lastSnowTime = timestamp;
+    }
+    snowFrame = requestAnimationFrame(loopSnow);
+  }
+  function startSnow() { snowRunning = true; lastSnowTime = 0; snowFrame = requestAnimationFrame(loopSnow); }
+  function stopSnow() { snowRunning = false; if (snowFrame) cancelAnimationFrame(snowFrame); document.querySelectorAll('.snow').forEach(s => s.remove()); }
+  function startA(){
+    stopMessagesA();
+    lastMsgTime = 0;
+    msgFrame = requestAnimationFrame(loopMessagesA);
+    startSnow();
+  }
+  function stopA(){
+    stopMessagesA();
+    stopSnow();
+  }
+  replay.addEventListener('click', ()=>{ stopA(); startA(); });
+  themeBtn.addEventListener('click', ()=>{ 
+    stopA();
+    showPageB();
+    audio.play().catch(()=>{});
+  });
+  startA();
+  window._pageA_stop = stopA;
+  window._pageA_start = startA;
+})();
+
+/* 页面 B 逻辑 - 全屏爆开核心实现 */
+(() => {
+  const tips=[
+    '想念在风里飘','月亮为你亮','喜欢你很久了','你是我的心动','温柔落在人间',
+    '星光都为你闪','梦里有你真好','世界因你柔软','心跳为你加速','有你真好',
+    '你是独一无二的光','遇见你是浪漫的开始','晚风也温柔了','你的笑融化星海',
+    '想陪你看星星','今夜的梦给你','宇宙都在偏爱你','你是人间的奇迹',
+    '拥抱要紧一点','想你成习惯了','一瞬也是永恒','你眼里有星星','你的温柔让我沦陷',
+    '风都是甜的','为你心动不止','想成为你的例外','心有桃花一片','你是我梦里的海',
+    '想和你看海','此刻的风想你','遇见你后时间变慢','所有浪漫都与你有关',
+    '想靠近你一点','你的名字是我心事','心软是因为你','想牵你的手看日落',
+    '每次想你星星都亮了','心跳藏不住','有你世界亮一点','甜在风里也在心里'
+  ];
+  const stage = document.getElementById('stageB');
+  const replay = document.getElementById('replayB');
+  const backBtn = document.getElementById('backBtn');
+  const title = document.getElementById('titleB');
+  let dark = false;
+  let eco = false;
+  let snowRunning = false;
+  let snowFrame; let lastSnowTime = 0;
+  let snowIntervalMs = 700; let snowMax = 120;
+  let totalCurrent = 0; let lockedCount = 0;
+  const directions = [
+    {dx:'0vw',dy:'-80vh'},{dx:'0vw',dy:'80vh'},
+    {dx:'-80vw',dy:'0vh'},{dx:'80vw',dy:'0vh'},
+    {dx:'-70vw',dy:'-70vh'},{dx:'70vw',dy:'-70vh'},
+    {dx:'-70vw',dy:'70vh'},{dx:'70vw',dy:'70vh'},
+    {dx:'0vw',dy:'-60vh'},{dx:'0vw',dy:'60vh'},
+    {dx:'-60vw',dy:'0vh'},{dx:'60vw',dy:'0vh'}
+  ];
+  function rand(min,max){return Math.random()*(max-min)+min;}
+  function hexToRgba(hex,alpha=1){
+    const h=hex.replace('#',''); const short=h.length===3;
+    const r=parseInt(short? h[0]+h[0] : h.slice(0,2),16);
+    const g=parseInt(short? h[1]+h[1] : h.slice(2,4),16);
+    const b=parseInt(short? h[2]+h[2] : h.slice(4,6),16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+  function randomStyle(){
+    const arr=[ ['#ff758c','#ff7eb3'], ['#a18cd1','#fbc2eb'], ['#f6d365','#fda085'], ['#84fab0','#8fd3f4'], ['#f093fb','#f5576c'], ['#4facfe','#00f2fe'], ['#43e97b','#38f9d7'], ['#fa709a','#fee140'], ['#30cfd0','#330867'], ['#5ee7df','#b490ca'] ];
+    const [c1,c2]=arr[Math.floor(Math.random()*arr.length)];
+    return { bg:`linear-gradient(135deg,${c1},${c2})`, glow1:hexToRgba(c1,0.55), glow2:hexToRgba(c2,0.35) };
+  }
+  function heartScale(){
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    let s = Math.round(minDim * 0.023);
+    s = Math.max(8, Math.min(22, s));
+    if (dark && eco) s = Math.max(8, Math.floor(s * 0.92));
+    return s;
+  }
+  function centerYOffset(){ const portrait = window.innerHeight > window.innerWidth; const minDim = Math.min(window.innerWidth, window.innerHeight); return portrait ? -minDim * 0.06 : 0; }
+  function heartXY(t){
+    const s = heartScale();
+    const x = s * (16 * Math.sin(t)**3);
+    const y = -s * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    return {x: x+'px', y: (y + centerYOffset())+'px'};
+  }
+  
+  // 气泡创建 - 优化全屏爆开参数
+  function createMsgB(i,total){
+    const el = document.createElement('div');
+    el.className = 'msg';
+    const d = directions[Math.floor(Math.random()*directions.length)];
+    el.style.setProperty('--dx', d.dx);
+    el.style.setProperty('--dy', d.dy);
+    el.style.setProperty('--rot', rand(-55,55)+'deg');
+    const baseDur = dark && eco ? rand(6.2,7.6) : rand(6.8,8.6);
+    el.style.setProperty('--dur', baseDur+'s');
+    el.style.setProperty('--delay', (i*0.11 + rand(0,0.35))+'s');
+    const sty = randomStyle();
+    el.style.setProperty('--bg', sty.bg);
+    el.style.setProperty('--glow1', sty.glow1);
+    el.style.setProperty('--glow2', sty.glow2);
+    const t = (i / total) * Math.PI * 2;
+    const {x,y} = heartXY(t);
+    el.style.setProperty('--heart-x', x);
+    el.style.setProperty('--heart-y', y);
+    el.style.setProperty('--heart-rot', rand(-18,18)+'deg');
+    
+    // 全屏爆开关键参数：增大扩散范围，确保覆盖整个屏幕
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+    const maxDistance = Math.max(screenWidth, screenHeight) * 0.8; // 基于屏幕尺寸计算最大距离
+    
+    // 随机方向，但确保覆盖全屏各个角落
+    const angle = rand(0, Math.PI * 2);
+    const distance = rand(maxDistance * 0.6, maxDistance); // 60%-100%最大距离
+    const bx = Math.cos(angle) * distance + 'px';
+    const by = Math.sin(angle) * distance + 'px';
+    el.style.setProperty('--bx', bx);
+    el.style.setProperty('--by', by);
+    
+    const span = document.createElement('span');
+    span.className='text';
+    span.textContent = tips[Math.floor(Math.random()*tips.length)];
+    el.appendChild(span);
+    
+    el.addEventListener('animationend',()=>{
+      el.classList.add('locked','pulse');
+      lockedCount++;
+      // 所有气泡就位后准备爆开
+      if(lockedCount === totalCurrent) {
+        setTimeout(onAllLocked, 600); // 短暂停顿展示爱心
+      }
+    }, {once:true});
+    
+    stage.appendChild(el);
+  }
+  
+  // 全屏同步爆开 - 核心修改
+  function finalBurst(){
+    const bubbles = stage.querySelectorAll('.msg.locked');
+    
+    // 关键：所有气泡同时添加burst类，实现同步爆开
+    bubbles.forEach(el => {
+      el.classList.remove('pulse');
+      el.classList.add('burst');
+      
+      // 爆开后移除元素
+      el.addEventListener('animationend', () => el.remove(), {once: true});
+    });
+  }
+  
+  // 爆开时同步替换文字 - 核心逻辑
+  function onAllLocked(){
+    // 1. 先替换文字（视觉上与爆开同步）
+    title.textContent = '我喜欢你♥';
+    title.classList.remove('pop');
+    void title.offsetWidth; // 强制重绘
+    title.classList.add('pop');
+    
+    // 2. 立即触发全屏爆开（与文字替换同步）
+    finalBurst();
+  }
+  
+  // 重放时重置状态
+  function playB(){
+    // 清空舞台
+    stage.querySelectorAll('.msg').forEach(n => n.remove());
+    // 重置文字
+    title.textContent = 'for you ♥';
+    title.classList.remove('pop');
+    title.style.opacity = 1; // 保持显示状态
+    // 重置计数
+    totalCurrent = 0;
+    lockedCount = 0;
+    // 计算气泡总数（增加数量确保全屏覆盖）
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    let TOTAL;
+    // 增加气泡数量，确保爆开时能完全遮挡中间文字
+    if (minDim <= 420) TOTAL = dark ? (eco ? 120 : 160) : 200;
+    else if (minDim <= 720) TOTAL = dark ? (eco ? 160 : 220) : 280;
+    else TOTAL = dark ? (eco ? 180 : 250) : 320;
+    totalCurrent = TOTAL;
+    // 创建气泡
+    for(let i=0; i<TOTAL; i++) createMsgB(i, TOTAL);
+  }
+  
+  /* 雪花逻辑 */
+  function createSnow(){
+    const snow=document.createElement('div'); snow.className='snow'; snow.textContent='❄';
+    snow.style.left=(Math.random()*100)+'vw'; snow.style.fontSize=(Math.random()*12+8)+'px';
+    snow.style.opacity=(Math.random()*0.8+0.2); const duration=(Math.random()*5+6);
+    snow.style.animationDuration=duration+'s'; document.body.appendChild(snow); setTimeout(()=>snow.remove(),duration*1000);
+  }
+  function loopSnow(ts){
+    if(!lastSnowTime) lastSnowTime=ts;
+    const delta=ts-lastSnowTime;
+    if(delta>snowIntervalMs && snowRunning){
+      const count = document.querySelectorAll('.snow').length;
+      if(count < snowMax) createSnow();
+      lastSnowTime=ts;
+    }
+    snowFrame=requestAnimationFrame(loopSnow);
+  }
+  function startSnow(){ snowRunning=true; lastSnowTime=0; snowFrame = requestAnimationFrame(loopSnow); }
+  function stopSnow(){ snowRunning=false; if (snowFrame) cancelAnimationFrame(snowFrame); document.querySelectorAll('.snow').forEach(s=>s.remove()); }
+  
+  function decideEco(){
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 4;
+    const area = window.innerWidth * window.innerHeight;
+    return (cores <= 4) || (mem <= 4) || (area >= 2400*1440);
+  }
+  function applyMode(){
+    document.body.classList.toggle('dark', dark);
+    if(dark){
+      eco = decideEco();
+      document.body.classList.toggle('eco', eco);
+      snowIntervalMs = eco ? 800 : 500;
+      snowMax = eco ? 100 : 180;
+      startSnow();
+    }else{
+      stopSnow();
+      document.body.classList.remove('eco');
+    }
+  }
+  
+  // 按钮事件
+  replay.addEventListener('click', ()=>{ 
+    dark = !dark; 
+    applyMode(); 
+    playB(); 
+  });
+  backBtn.addEventListener('click', ()=>{
+    stopSnow();
+    showPageA();
+  });
+  
+  window._pageB_play = playB;
+  window._pageB_stopSnow = stopSnow;
+})();
+
+/* 页面切换控制 */
+const pageAEl = document.getElementById('pageA');
+const pageBEl = document.getElementById('pageB');
+function showPageB(){
+  pageAEl.classList.remove('active'); pageAEl.setAttribute('aria-hidden','true');
+  pageBEl.classList.add('active'); pageBEl.setAttribute('aria-hidden','false');
+  window._pageB_play();
+}
+function showPageA(){
+  pageBEl.classList.remove('active'); pageBEl.setAttribute('aria-hidden','true');
+  window._pageB_stopSnow();
+  pageAEl.classList.add('active'); pageAEl.setAttribute('aria-hidden','false');
+  window._pageA_start();
+}
+/* 窗口 resize 适配 */
+let resizeTimer;
+window.addEventListener('resize', ()=>{ 
+  clearTimeout(resizeTimer); 
+  resizeTimer = setTimeout(()=>{ 
+    if(pageAEl.classList.contains('active')) window._pageA_start(); 
+    if(pageBEl.classList.contains('active')) window._pageB_play(); 
+  }, 180); 
+});
+</script>
+</body>
+</html>

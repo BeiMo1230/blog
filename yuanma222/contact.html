@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我 - 北陌的小屋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f9f5f1;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)),
+                url('https://youke1.picui.cn/s1/2025/11/02/690720a268d0f.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        h1 {
+            font-size: 2.8rem;
+            color: #5c4033;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: #5d4a3f;
+            font-style: italic;
+        }
+        /* 合并后居中模块 */
+        .contact-card {
+            background-color: rgba(255,255,255,0.9);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            animation: fadeIn 1s ease-in-out 0.2s both;
+            margin-bottom: 20px; /* 增加卡片底部间距，间接下沉下方元素 */
+        }
+        h2 {
+            color: #5c4033;
+            margin-bottom: 30px;
+            font-size: 1.6rem;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(92, 64, 51, 0.1);
+            text-align: center;
+        }
+        /* 联系方式列表 */
+        .contact-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 576px) {
+            .contact-list {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-item .label {
+            font-weight: 600;
+            color: #8c705c;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        .info-item .value {
+            color: #5d4a3f;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+        .info-item .value a {
+            color: #5c4033;
+            text-decoration: none;
+        }
+        .info-item .value a:hover {
+            text-decoration: underline;
+        }
+        /* 双抖音图标区域 */
+        .social-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px dashed rgba(92, 64, 51, 0.1);
+            text-align: center;
+        }
+        .social-title {
+            color: #5c4033;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+        .social-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            background-color: #f0e6d9;
+            color: #5c4033;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        .social-btn:hover {
+            transform: translateY(-5px);
+            background-color: #8c705c;
+            color: white;
+        }
+        .social-text {
+            font-size: 0.9rem;
+            color: #5d4a3f;
+            text-align: center;
+        }
+        /* 强制向下移动：返回按钮 */
+        .back-btn {
+            background-color: #8c705c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin: 40px 0 20px; /* 上间距从30px增至40px，下间距从15px增至20px，整体下沉 */
+            animation: fadeIn 1s ease-in-out 0.4s both;
+        }
+        .back-btn:hover {
+            background-color: #5c4033;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        /* 强制向下移动：页脚 */
+        .footer {
+            color: #5d4a3f;
+            font-size: 0.9rem;
+            padding: 20px 0 30px; /* 上内边距增至20px，下内边距30px，进一步下沉 */
+            border-top: 1px solid rgba(92, 64, 51, 0.2);
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out 0.6s both;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>联系我</h1>
+            <p class="subtitle">无论你有什么想对我说的，都可以通过下面的方式联系我</p>
+        </header>
+
+        <!-- 合并后的居中联络模块 -->
+        <div class="contact-card">
+            <h2>联系方式</h2>
+            <div class="contact-list">
+                <div class="info-item">
+                    <span class="label">北陌的邮箱</span>
+                    <span class="value">bm.888@qq.com（网页的问题反馈邮箱，定制网页也可以找我）</span>
+                    
+                </div>
+                <div class="info-item">
+                    <div class="social-icon">
+                        <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=L4cUj%2BkDmdztXGXK%2FuIitn%2B%2F%2FJwa36R1%2F403pE5aFdEVn2R%2FqhW0dTZXw6vPMdLc&busi_data=eyJncm91cENvZGUiOiI5NjQ5NjY2MjYiLCJ0b2tlbiI6IlpuSTZRbVBWSU1EV1QweWV5cC93ZlJGZTA5bHV0OENacnVYekZXbnFpRDM3Ny9qT3F0MWJnUTRyUWdSd1pGYTYiLCJ1aW4iOiIyNDAxODA5OTY5In0%3D&data=dXhhb--ajsEFe8iAOXGhUtiAmbbDywg-wSMfMkUyeRS3Ykd48845Iv7X8uiciPiZXpC8mIZ6Em4dv184hzAgPQ&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn" title="Memorial的QQ群">
+                           <i class="fab fa-qq"></i>
+                        </a>  
+                    <span class="label">Memorial的QQ群（点击图标一键加入）</span>
+                    <span class="value">964966626</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="label">回复时间</span>
+                    <span class="value">工作日 9:00-18:00</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">北陌的博客</span>
+                    <span class="value"><a href="https://beiblblog.netlify.app" target="_blank">beiblblog.netlify.app</a></span>
+                </div>
+            </div>
+
+            <!-- 双抖音图标 -->
+            <div class="social-section">
+                <div class="social-title">抖音账号</div>
+                <div class="social-icons">
+                    <div class="social-icon">
+                        <a href="https://v.douyin.com/BYWYAdRVYfw/" target="_blank" class="social-btn" title="北陌的抖音">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <span class="social-text">北陌的抖音</span>
+                    </div>
+                    <div class="social-icon">
+                        <a href="https://v.douyin.com/jsjSuHr6S9w/" target="_blank" class="social-btn" title="Memorial的抖音">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <span class="social-text">Memorial的抖音</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 强制顺序：返回按钮 → 页脚 -->
+        <a href="index.html" class="back-btn">返回北陌的小屋</a>
+        <div class="footer">
+            <p>北陌的小屋 &copy; 2023 | 用爱搭建的小天地</p>
+        </div>
+    </div>
+</body>
+<!-- 在body底部添加 -->
+<div id="playerContainer">
+    <iframe src="player.html" frameborder="0" scrolling="no"></iframe>
+</div>
+
+<style>
+    #playerContainer {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 350px;
+        height: 80px;
+        z-index: 9999;
+        pointer-events: none;
+    }
+    #playerContainer iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        pointer-events: auto;
+    }
+</style>
+</html>

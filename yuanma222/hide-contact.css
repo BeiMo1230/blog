@@ -1,0 +1,7 @@
+/* 清晰说明：隐藏联系项里标签和值的前置图标（伪元素） */
+.hide-contact-item-pseudo-icons {
+  .contact-item .label::before,
+  .contact-item .value::before {
+    display: none;
+  }
+}

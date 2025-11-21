@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>迷你音乐悬浮窗</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            transition: all 0.3s ease;
+        }
+        body {
+            background: transparent;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        /* 超小尺寸悬浮播放器 */
+        .floating-player {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #e0e5ec;
+            box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+            width: 220px; /* 进一步缩小宽度 */
+            height: 50px; /* 进一步缩小高度 */
+            cursor: move; /* 整个播放器可拖动 */
+            position: fixed;
+            z-index: 9999;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 收缩状态 - 更小尺寸 */
+        .floating-player.minimized {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px 0 0 20px;
+            padding: 0;
+            justify-content: center;
+        }
+
+        /* 暗色模式适配 */
+        body.dark-mode .floating-player {
+            background: #2c2c2c;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3), -4px -4px 8px rgba(70, 70, 70, 0.2);
+        }
+
+        .floating-player.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        /* 收缩时隐藏内容 */
+        .floating-player.minimized .floating-info,
+        .floating-player.minimized .floating-controls,
+        .floating-player.minimized .progress-container {
+            display: none;
+        }
+
+        /* 核心交互区域不影响拖动 */
+        .floating-cover, .floating-controls, .progress-container, .toggle-btn {
+            cursor: default;
+        }
+        
+        /* 超小封面 */
+        .floating-cover {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 2px 2px 4px #bebebe, -2px -2px 4px #ffffff;
+            background: #f0e6d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8d7b6c;
+            font-size: 0.8rem;
+        }
+
+        body.dark-mode .floating-cover {
+            background: #3a3a3a;
+            color: #e0c8b0;
+            box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), -2px -2px 4px rgba(70, 70, 70, 0.2);
+        }
+
+        .floating-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        /* 超小文字 */
+        .floating-title {
+            font-weight: 600;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #4a5568;
+        }
+
+        body.dark-mode .floating-title {
+            color: #e0c8b0;
+        }
+
+        .floating-singer {
+            font-size: 0.6rem;
+            color: #6b7280;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark-mode .floating-singer {
+            color: #c0b0a0;
+        }
+
+        .floating-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        /* 超小按钮 */
+        .neumorphic-btn {
+            border: none;
+            background: #e0e5ec;
+            box-shadow: 2px 2px 4px #bebebe, -2px -2px 4px #ffffff;
+            color: #4a5568;
+            cursor: pointer;
+        }
+
+        body.dark-mode .neumorphic-btn {
+            background: #2c2c2c;
+            color: #e0c8b0;
+            box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), -2px -2px 4px rgba(70, 70, 70, 0.2);
+        }
+
+        .neumorphic-btn:hover {
+            box-shadow: 3px 3px 6px #bebebe, -3px -3px 6px #ffffff;
+            transform: translateY(-1px);
+        }
+
+        body.dark-mode .neumorphic-btn:hover {
+            box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4), -3px -3px 6px rgba(70, 70, 70, 0.3);
+        }
+
+        .neumorphic-btn:active {
+            box-shadow: inset 1px 1px 2px #bebebe, inset -1px -1px 2px #ffffff;
+        }
+
+        body.dark-mode .neumorphic-btn:active {
+            box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.4), inset -1px -1px 2px rgba(70, 70, 70, 0.3);
+        }
+
+        .floating-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        
+        /* 超小进度条 */
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #d1d9e6;
+            border-radius: 0 0 20px 20px;
+            cursor: pointer;
+        }
+
+        body.dark-mode .progress-container {
+            background: #4a4a4a;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #8d7b6c;
+            width: 0%;
+            border-radius: 0 0 0 20px;
+            transition: width 0.1s linear;
+        }
+
+        body.dark-mode .progress-bar {
+            background: #c0a080;
+        }
+        
+        /* 收缩/展开按钮 */
+        .toggle-btn {
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.1);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6px;
+            color: #6b7280;
+            z-index: 10;
+        }
+        
+        .floating-player.minimized .toggle-btn {
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="floating-player" id="floatingPlayer">
+        <button class="toggle-btn" id="toggleBtn">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="floating-cover" id="floatingCover">
+            <i class="fas fa-music"></i>
+        </div>
+        <div class="floating-info">
+            <div class="floating-title" id="floatingTitle"></div>
+            <div class="floating-singer" id="floatingSinger"></div>
+        </div>
+        <div class="floating-controls">
+            <button class="neumorphic-btn floating-btn" id="prevBtn">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            <button class="neumorphic-btn floating-btn" id="playPauseBtn">
+                <i class="fas fa-play"></i>
+            </button>
+            <button class="neumorphic-btn floating-btn" id="nextBtn">
+                <i class="fas fa-step-forward"></i>
+            </button>
+        </div>
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <script>
+        const audio = new Audio();
+        let audioList = [];
+        let currentIndex = -1;
+        const floatingPlayer = document.getElementById('floatingPlayer');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const toggleIcon = toggleBtn.querySelector('i');
+        let isDragging = false;
+        let isMinimized = false;
+        const EDGE_THRESHOLD = 20; // 降低吸附阈值
+
+        // 初始化播放器
+        function initPlayer() {
+            syncDarkMode();
+            
+            const savedState = localStorage.getItem('musicPlayerState');
+            if (savedState) {
+                const { list, index, time, paused, minimized } = JSON.parse(savedState);
+                audioList = list;
+                currentIndex = index;
+                isMinimized = minimized || false;
+                
+                if (isMinimized) toggleMinimize(true);
+                
+                if (currentIndex >= 0 && currentIndex < audioList.length) {
+                    loadAudio(currentIndex);
+                    audio.currentTime = time;
+                    if (!paused) audio.play();
+                }
+            }
+            initPosition();
+
+            // 监听主题变化
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'themeUpdated') syncDarkMode();
+            });
+        }
+
+        // 同步暗色模式
+        function syncDarkMode() {
+            document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
+        }
+
+        // 保存播放状态
+        function savePlayerState() {
+            localStorage.setItem('musicPlayerState', JSON.stringify({
+                list: audioList,
+                index: currentIndex,
+                time: audio.currentTime,
+                paused: audio.paused,
+                minimized: isMinimized,
+                position: {
+                    x: parseInt(floatingPlayer.style.left) || 0,
+                    y: parseInt(floatingPlayer.style.top) || 0
+                }
+            }));
+        }
+
+        // 加载音频
+        function loadAudio(index) {
+            if (!audioList[index]) return;
+            const music = audioList[index];
+            audio.src = music.url;
+            
+            const coverImg = new Image();
+            coverImg.src = music.cover || `https://picsum.photos/seed/${music.title}/100/100`;
+            coverImg.alt = music.title;
+            coverImg.style.width = '100%';
+            coverImg.style.height = '100%';
+            coverImg.style.objectFit = 'cover';
+            
+            coverImg.onload = () => {
+                floatingCover.innerHTML = '';
+                floatingCover.appendChild(coverImg);
+            };
+            coverImg.onerror = () => {
+                floatingCover.innerHTML = '<i class="fas fa-music"></i>';
+            };
+
+            document.getElementById('floatingTitle').textContent = music.title;
+            document.getElementById('floatingSinger').textContent = music.singer;
+            floatingPlayer.classList.add('visible');
+        }
+
+        // 播放控制
+        function togglePlayPause() { audio.paused ? audio.play() : audio.pause(); }
+        function playPrev() {
+            if (audioList.length) {
+                currentIndex = (currentIndex - 1 + audioList.length) % audioList.length;
+                loadAudio(currentIndex);
+                audio.play();
+            }
+        }
+        function playNext() {
+            if (audioList.length) {
+                currentIndex = (currentIndex + 1) % audioList.length;
+                loadAudio(currentIndex);
+                audio.play();
+            }
+        }
+
+        // 进度条控制
+        function updateProgress() {
+            if (audio.duration) {
+                document.getElementById('progressBar').style.width = `${(audio.currentTime/audio.duration)*100}%`;
+            }
+            savePlayerState();
+        }
+        function setProgress(e) {
+            const rect = progressContainer.getBoundingClientRect();
+            audio.currentTime = ((e.clientX - rect.left)/rect.width) * audio.duration;
+        }
+
+        // 切换收缩/展开
+        function toggleMinimize(forceState) {
+            isMinimized = forceState !== undefined ? forceState : !isMinimized;
+            
+            if (isMinimized) {
+                floatingPlayer.classList.add('minimized');
+                toggleIcon.classList.replace('fa-chevron-left', 'fa-chevron-right');
+                floatingPlayer.style.right = '0';
+            } else {
+                floatingPlayer.classList.remove('minimized');
+                toggleIcon.classList.replace('fa-chevron-right', 'fa-chevron-left');
+            }
+            savePlayerState();
+        }
+
+        // 全网页拖动功能（核心优化）
+        function initDrag() {
+            let startX, startY, offsetX, offsetY;
+
+            // 开始拖动 - 整个播放器区域都可拖动（除控制元素外）
+            floatingPlayer.addEventListener('mousedown', (e) => {
+                // 排除控制按钮区域
+                if (e.target.closest('.floating-controls') || 
+                    e.target.closest('.progress-container') ||
+                    e.target.closest('.toggle-btn')) {
+                    return;
+                }
+                
+                isDragging = true;
+                const rect = floatingPlayer.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                offsetX = startX - rect.left;
+                offsetY = startY - rect.top;
+                
+                // 拖动时自动展开
+                if (isMinimized) toggleMinimize(false);
+                
+                floatingPlayer.style.cursor = 'grabbing';
+                floatingPlayer.style.transform = 'scale(1.05)';
+                document.body.style.userSelect = 'none';
+            });
+
+            // 拖动中 - 支持全网页范围
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                
+                // 计算新位置（全网页范围内）
+                let newX = e.clientX - offsetX;
+                let newY = e.clientY - offsetY;
+                
+                // 限制在可视区域内
+                const maxX = window.innerWidth - floatingPlayer.offsetWidth;
+                const maxY = window.innerHeight - floatingPlayer.offsetHeight;
+                newX = Math.max(0, Math.min(newX, maxX));
+                newY = Math.max(0, Math.min(newY, maxY));
+                
+                // 应用位置
+                floatingPlayer.style.left = `${newX}px`;
+                floatingPlayer.style.top = `${newY}px`;
+                floatingPlayer.style.right = 'auto';
+            });
+
+            // 结束拖动 - 边缘吸附
+            document.addEventListener('mouseup', () => {
+                if (!isDragging) return;
+                
+                isDragging = false;
+                floatingPlayer.style.cursor = 'move';
+                floatingPlayer.style.transform = 'scale(1)';
+                document.body.style.userSelect = '';
+                
+                const currentX = parseInt(floatingPlayer.style.left);
+                const windowWidth = window.innerWidth;
+                
+                // 右侧边缘吸附
+                if (windowWidth - currentX - floatingPlayer.offsetWidth < EDGE_THRESHOLD) {
+                    floatingPlayer.style.left = 'auto';
+                    floatingPlayer.style.right = '0';
+                    toggleMinimize(true); // 自动收缩
+                }
+                
+                savePlayerState();
+            });
+
+            // 触摸设备支持（全屏幕拖动）
+            floatingPlayer.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.floating-controls') || 
+                    e.target.closest('.progress-container') ||
+                    e.target.closest('.toggle-btn')) {
+                    return;
+                }
+                const touch = e.touches[0];
+                const rect = floatingPlayer.getBoundingClientRect();
+                offsetX = touch.clientX - rect.left;
+                offsetY = touch.clientY - rect.top;
+                
+                if (isMinimized) toggleMinimize(false);
+                
+                isDragging = true;
+                floatingPlayer.style.transform = 'scale(1.05)';
+                e.preventDefault();
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const touch = e.touches[0];
+                let newX = touch.clientX - offsetX;
+                let newY = touch.clientY - offsetY;
+                
+                const maxX = window.innerWidth - floatingPlayer.offsetWidth;
+                const maxY = window.innerHeight - floatingPlayer.offsetHeight;
+                newX = Math.max(0, Math.min(newX, maxX));
+                newY = Math.max(0, Math.min(newY, maxY));
+                
+                floatingPlayer.style.left = `${newX}px`;
+                floatingPlayer.style.top = `${newY}px`;
+                floatingPlayer.style.right = 'auto';
+                e.preventDefault();
+            });
+
+            document.addEventListener('touchend', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    floatingPlayer.style.transform = 'scale(1)';
+                    
+                    const currentX = parseInt(floatingPlayer.style.left);
+                    const windowWidth = window.innerWidth;
+                    
+                    if (windowWidth - currentX - floatingPlayer.offsetWidth < EDGE_THRESHOLD) {
+                        floatingPlayer.style.left = 'auto';
+                        floatingPlayer.style.right = '0';
+                        toggleMinimize(true);
+                    }
+                    
+                    savePlayerState();
+                }
+            });
+        }
+
+        // 初始化位置
+        function initPosition() {
+            const savedState = localStorage.getItem('musicPlayerState');
+            if (savedState) {
+                try {
+                    const { position } = JSON.parse(savedState);
+                    if (position) {
+                        floatingPlayer.style.left = `${position.x}px`;
+                        floatingPlayer.style.top = `${position.y}px`;
+                        floatingPlayer.style.right = 'auto';
+                        return;
+                    }
+                } catch (e) { console.error('加载位置失败:', e); }
+            }
+            
+            // 默认右侧中间
+            floatingPlayer.style.right = '0';
+            floatingPlayer.style.top = '50%';
+            floatingPlayer.style.transform = 'translateY(-50%)';
+            floatingPlayer.style.left = 'auto';
+        }
+
+        // 同步播放状态
+        function syncPlayState() {
+            const icon = document.getElementById('playPauseBtn').querySelector('i');
+            icon.classList.replace(audio.paused ? 'fa-pause' : 'fa-play', audio.paused ? 'fa-play' : 'fa-pause');
+            savePlayerState();
+        }
+
+        // 接收消息
+        window.addEventListener('message', (e) => {
+            if (e.data.type === 'loadMusicList') audioList = e.data.list;
+            else if (e.data.type === 'playMusic') {
+                currentIndex = e.data.index;
+                loadAudio(currentIndex);
+                audio.play();
+            }
+        });
+
+        // 事件监听
+        document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+        document.getElementById('prevBtn').addEventListener('click', playPrev);
+        document.getElementById('nextBtn').addEventListener('click', playNext);
+        audio.addEventListener('timeupdate', updateProgress);
+        audio.addEventListener('play', syncPlayState);
+        audio.addEventListener('pause', syncPlayState);
+        audio.addEventListener('ended', playNext);
+        document.getElementById('progressContainer').addEventListener('click', setProgress);
+        toggleBtn.addEventListener('click', toggleMinimize);
+
+        // 初始化
+        initPlayer();
+        initDrag();
+    </script>
+</body>
+</html>

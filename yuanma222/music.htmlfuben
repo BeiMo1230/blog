@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音乐收藏 - 北陌的小屋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #e0e5ec;
+            color: #4a5568;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 25px;
+            border-radius: 16px;
+            background: #e0e5ec;
+            box-shadow: 9px 9px 18px #bebebe, -9px -9px 18px #ffffff;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            color: #4a5568;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* 拟态按钮样式 */
+        .neumorphic-btn {
+            border: none;
+            border-radius: 12px;
+            background: #e0e5ec;
+            box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .neumorphic-btn:hover {
+            box-shadow: 10px 10px 20px #bebebe, -10px -10px 20px #ffffff;
+            transform: translateY(-3px);
+        }
+
+        .neumorphic-btn:active {
+            box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+        }
+
+        /* 音乐分类 */
+        .music-categories {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.3s both;
+            opacity: 0;
+        }
+
+        .category-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .category-btn.active {
+            color: #5c4033;
+            font-weight: 600;
+        }
+
+        /* 音乐列表 */
+        .music-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .music-card {
+            border-radius: 16px;
+            padding: 20px;
+            background: #e0e5ec;
+            box-shadow: 10px 10px 20px #bebebe, -10px -10px 20px #ffffff;
+            transition: all 0.3s ease;
+            animation: fadeIn 1s ease-out 0.5s both;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .music-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 15px 15px 30px #bebebe, -15px -15px 30px #ffffff;
+        }
+
+        .music-cover {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+        }
+
+        .music-info {
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        .music-title {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .music-singer {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .music-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            background: #e0e5ec;
+            box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+        }
+
+        .music-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .play-btn {
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .more-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 底部链接 */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            font-weight: 500;
+            margin: 0 auto;
+            display: table;
+            animation: fadeIn 1s ease-out 0.7s both;
+            opacity: 0;
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 16px;
+            background: #e0e5ec;
+            box-shadow: 9px 9px 18px #bebebe, -9px -9px 18px #ffffff;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* 全局播放器容器 */
+        #playerContainer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 350px;
+            height: 80px;
+            z-index: 9999;
+            pointer-events: none; /* 让鼠标可以穿透容器点击下方内容 */
+        }
+
+        #playerContainer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            pointer-events: auto; /* 恢复iframe内的鼠标事件 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            .music-library { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        }
+
+        @media (max-width: 480px) {
+            .music-library { grid-template-columns: 1fr; }
+            .music-cover { height: 200px; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>音乐收藏</h1>
+            <p class="subtitle">收藏那些治愈人心的旋律，陪伴每一个孤独或欢乐的时刻</p >
+        </header>
+
+        <div class="music-categories">
+            <button class="neumorphic-btn category-btn active">全部歌曲</button>
+        </div>
+
+        <div class="music-library">
+            <!-- 音乐1 -->
+            <div class="music-card">
+                <img src="http://p3.music.126.net/pMI4wCWiI4ezElJnESWOZA==/109951171017102332.jpg" alt="夏夜晚风" class="music-cover">
+                <div class="music-info">
+                    <h3 class="music-title">爱哎唉</h3>
+                    <p class="music-singer">音乐人：鱼骨妹</p >
+                    <span class="music-tag">治愈</span>
+                    <span class="music-tag">纯音乐</span>
+                </div>
+                <div class="music-controls">
+                    <button class="neumorphic-btn play-btn" data-index="0">
+                        <i class="fas fa-play"></i> 播放
+                    </button>
+                    <button class="neumorphic-btn more-btn">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </div>
+            </div>
+
+        <a href="index.html" class="neumorphic-btn back-link">
+            <i class="fas fa-arrow-left"></i> 返回北陌的小屋
+        </a >
+
+        <div class="footer">
+            <p>北陌的音乐收藏 &copy; 2023 | 用音乐治愈生活</p >
+        </div>
+    </div>
+
+    <!-- 嵌入全局播放器 -->
+<div id="playerContainer">
+    <iframe src="player.html" frameborder="0" scrolling="no"></iframe>
+</div>
+
+    <script>
+        // 音乐列表数据
+        const musicList = [
+            {
+                url: "https://lf26-music-east.douyinstatic.com/obj/ies-music-hj/7532831284578569017.mp3",
+                title: "爱哎唉",
+                singer: "鱼骨妹",
+                cover: "http://p3.music.126.net/pMI4wCWiI4ezElJnESWOZA==/109951171017102332.jpg"
+            },
+        ];
+
+        // 获取播放器iframe
+        const playerIframe = document.querySelector('#playerContainer iframe');
+
+        // 页面加载后向播放器发送音乐列表
+        window.addEventListener('load', () => {
+            playerIframe.contentWindow.postMessage({
+                type: 'loadMusicList',
+                list: musicList
+            }, '*');
+        });
+
+        // 播放按钮点击事件
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const index = parseInt(btn.dataset.index);
+                // 向播放器发送播放指令
+                playerIframe.contentWindow.postMessage({
+                    type: 'playMusic',
+                    index: index
+                }, '*');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北陌的网盘 - 北陌的小屋</title>
+    <style>
+        /* 保留原有复古风格样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Georgia, serif;
+        }
+        body {
+            background-color: #f9f5f1;
+            color: #3a322b;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.65), rgba(255,255,255,0.65)),
+                url('https://youke1.picui.cn/s1/2025/11/02/690720a268d0f.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out;
+        }
+        h1 {
+            font-size: 2.6rem;
+            color: #5c4033;
+            margin-bottom: 12px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6d5849;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+        /* 网盘跳转卡片 */
+        .cloud-card {
+            background-color: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+            opacity: 0;
+        }
+        .cloud-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            background-color: #f0e6d9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8c705c;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .cloud-desc {
+            color: #5d4a3f;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+        }
+        /* 跳转按钮 */
+        .jump-btn {
+            display: inline-block;
+            background-color: #8c705c;
+            color: white;
+            padding: 14px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .jump-btn:hover {
+            background-color: #5c4033;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        /* 底部链接与页脚 */
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #8c705c;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            animation: fadeIn 1s ease-out 0.9s both;
+            opacity: 0;
+        }
+        .back-link:hover {
+            color: #5c4033;
+            transform: translateX(-5px);
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #6d5849;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(92, 64, 51, 0.2);
+            animation: fadeIn 1s ease-out 1s both;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            .cloud-card {
+                padding: 30px 20px;
+            }
+            .cloud-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+            .jump-btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>北陌的网盘</h1>
+            <div class="subtitle">存储音乐文件</div>
+        </header>
+
+        <!-- 网盘跳转核心区域 -->
+        <div class="cloud-card">
+            <div class="cloud-icon">
+                <i class="fas fa-cloud"></i>
+            </div>
+            <p class="cloud-desc">
+                点击下方按钮跳转至我的专属网盘，可查看、下载分享的文件与资源，
+                所有内容均已分类整理，方便快速查找～
+            </p>
+            <!-- 跳转按钮（指向目标网盘链接） -->
+            <a href="https://www.bmxw.me/" target="_blank" class="jump-btn">
+                进入北陌的网盘
+            </a>
+        </div>
+        <div class="footer">
+        <a href="index.html" class="back-link">返回北陌的小屋</a>
+        </div>
+        <div class="footer">
+            <p>北陌的网盘 &copy; 2023 | 北陌的小屋</p>
+        </div>
+    </div>
+
+    <!-- 保留音乐播放器 -->
+    <div id="playerContainer">
+        <iframe src="player.html" frameborder="0" scrolling="no"></iframe>
+    </div>
+    <style>
+        #playerContainer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 350px;
+            height: 80px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        #playerContainer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            pointer-events: auto;
+        }
+    </style>
+</body>
+</html>

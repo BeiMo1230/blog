@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赞助支持 - 北陌的小屋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f9f5f1;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)),
+                url('https://youke1.picui.cn/s1/2025/11/02/690720a268d0f.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        h1 {
+            font-size: 2.8rem;
+            color: #5c4033;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: #5d4a3f;
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        /* 强制2列2行布局（双端统一，不可变） */
+        .sponsor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in-out 0.2s both;
+        }
+        /* 赞助卡片样式（删除图标相关样式） */
+        .sponsor-card {
+            background-color: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sponsor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        /* 微信/支付宝专属颜色（通过标题区分，无图标） */
+        .wechat h2 { color: #2dcb56; }
+        .alipay h2 { color: #108ee9; }
+        h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        .sponsor-desc {
+            color: #5d4a3f;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            max-width: 250px;
+            text-align: center;
+        }
+        /* 二维码样式优化 */
+        .qrcode-container {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto 20px;
+            border: 10px solid #f0e6d9;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+        .qrcode {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .qrcode-placeholder {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8c705c;
+            font-size: 1rem;
+            background-color: #f9f5f1;
+        }
+        /* 备注文本 */
+        .sponsor-note {
+            color: #6d5849;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: auto;
+        }
+        /* 返回链接（删除多余符号） */
+        .back-link {
+            display: inline-block;
+            margin-top: 40px;
+            color: #8c705c;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            animation: fadeIn 1s ease-in-out 0.4s both;
+        }
+        .back-link:hover {
+            color: #5c4033;
+            transform: translateX(-5px);
+        }
+        /* 页脚 */
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            color: #5d4a3f;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(92, 64, 51, 0.2);
+            animation: fadeIn 1s ease-in-out 0.6s both;
+        }
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* 强制2列布局，禁用响应式单列 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            .sponsor-grid {
+                gap: 20px;
+                grid-template-columns: repeat(2, 1fr); /* 强制2列 */
+                grid-template-rows: repeat(2, 1fr); /* 强制2行 */
+            }
+            .sponsor-card {
+                padding: 25px 15px;
+            }
+            .qrcode-container {
+                max-width: 160px;
+                border-width: 8px;
+            }
+        }
+        @media (max-width: 480px) {
+            .sponsor-grid {
+                gap: 15px;
+                grid-template-columns: repeat(2, 1fr); /* 强制2列 */
+                grid-template-rows: repeat(2, 1fr); /* 强制2行 */
+            }
+            .qrcode-container {
+                max-width: 140px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>赞助支持</h1>
+            <p class="subtitle">你的支持是我持续创作的动力！选择任意方式赞助，感谢每一份温暖与认可~</p>
+        </header>
+
+        <!-- 强制2列2行赞助布局 -->
+        <div class="sponsor-grid">
+            <!-- 第一组：微信赞助1 -->
+            <div class="sponsor-card wechat">
+                <h2>微信赞助 - 北陌</h2>
+                <p class="sponsor-desc">扫描下方二维码，即可直接赞助支持</p>
+                <div class="qrcode-container">
+                    <!-- 替换为实际微信收款码图片URL -->
+                    <img src="https://free.picui.cn/free/2025/11/04/690944e0a1468.jpg" alt="微信赞助二维码" class="qrcode" onerror="this.parentNode.innerHTML='<div class=\'qrcode-placeholder\'>微信收款码</div>'">
+                </div>
+                <p class="sponsor-note">感谢赞助♥︎，你的肯定就是我们最大的动力</p>
+            </div>
+
+            <!-- 第一组：支付宝赞助1 -->
+            <div class="sponsor-card alipay">
+                <h2>支付宝赞助 - 北陌</h2>
+                <p class="sponsor-desc">扫描下方二维码，即可直接赞助支持</p>
+                <div class="qrcode-container">
+                    <!-- 替换为实际支付宝收款码图片URL -->
+                    <img src="https://free.picui.cn/free/2025/11/04/6909739055cc0.jpg" alt="支付宝赞助二维码" class="qrcode" onerror="this.parentNode.innerHTML='<div class=\'qrcode-placeholder\'>支付宝收款码</div>'">
+                </div>
+                <p class="sponsor-note">感谢赞助♥︎，你的肯定就是我们最大的动力</p>
+            </div>
+
+            <!-- 第二组：微信赞助2 -->
+            <div class="sponsor-card wechat">
+                <h2>微信赞助 - Memorial</h2>
+                <p class="sponsor-desc">Memorial作者的赞助</p>
+                <div class="qrcode-container">
+                    <!-- 替换为备用微信收款码图片URL -->
+                    <img src="https://free.picui.cn/free/2025/11/04/6909725bb12c7.jpg" alt="微信赞助二维码Memorial" class="qrcode" onerror="this.parentNode.innerHTML='<div class=\'qrcode-placeholder\'>备用微信收款码</div>'">
+                </div>
+                <p class="sponsor-note">感谢赞助♥︎，你的肯定就是我们最大的动力</p>
+            </div>
+
+            <!-- 第二组：支付宝赞助2 -->
+            <div class="sponsor-card alipay">
+                <h2>支付宝赞助 - Memorial</h2>
+                <p class="sponsor-desc">Memorial作者的赞助</p>
+                <div class="qrcode-container">
+                    <!-- 替换为备用支付宝收款码图片URL -->
+                    <img src="https://free.picui.cn/free/2025/11/04/690972d0d1b7b.jpg" alt="支付宝赞助二维码Memorial" class="qrcode" onerror="this.parentNode.innerHTML='<div class=\'qrcode-placeholder\'>备用支付宝收款码</div>'">
+                </div>
+                <p class="sponsor-note">感谢赞助♥︎，你的肯定就是我们最大的动力</p>
+            </div>
+        </div>
+
+         <!-- 返回链接 -->
+        <div style="text-align: center;">
+         <a href="index.html" class="back-link">返回北陌的小屋</a>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>北陌的小屋 &copy; 2023 | 感谢每一份支持与陪伴</p>
+        </div>
+    </div>
+
+    <!-- 音乐播放器 -->
+    <div id="playerContainer">
+        <iframe src="player.html" frameborder="0" scrolling="no"></iframe>
+    </div>
+    <style>
+        #playerContainer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 350px;
+            height: 80px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        #playerContainer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            pointer-events: auto;
+        }
+    </style>
+</body>
+</html>

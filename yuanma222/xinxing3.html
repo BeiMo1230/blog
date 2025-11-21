@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+ <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3NzAscDaeZ8EoiMi",ck:"3NzAscDaeZ8EoiMi",autoTrack:true,hashMode:true,screenRecord:true})</script>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>心形弹窗 - 手机版 (竖屏)</title>
+  <style>
+    html,body{height:100%;margin:0;background:#e6f7ff;font-family:"微软雅黑","Microsoft YaHei",sans-serif;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;}
+    .popup{
+      position:absolute;
+      width:120px;
+      height:32px;
+      padding:5px 6px;
+      box-sizing:border-box;
+      border-radius:8px;
+      color:#111;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:var(--popup-font-size,12px);
+      line-height:1.0;
+      box-shadow:0 8px 20px rgba(0,0,0,0.06);
+      overflow:hidden;
+      word-break:break-word;
+      -webkit-backface-visibility:hidden;
+      -webkit-transform:translateZ(0);
+      will-change:transform,opacity;
+      backdrop-filter: blur(4px);
+    }
+    .popup-text{
+      width:100%;
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      line-height:1.0;
+      box-sizing:border-box;
+      padding-right:28px;
+      white-space:nowrap;
+      font-size: inherit;
+      text-align:center;
+    }
+    .first{z-index:99999;cursor:default}
+    .close-btn{
+      position:absolute;right:6px;top:4px;width:28px;height:24px;border-radius:6px;
+      display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.12);
+      color:#111;font-weight:700;font-size:12px;touch-action:manipulation;
+    }
+    .rotate-overlay{
+      display:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:200000;
+      background:rgba(0,0,0,0.45);color:#fff;align-items:center;justify-content:center;
+      text-align:center;padding:20px;box-sizing:border-box;font-size:18px;
+    }
+    @media (orientation:landscape) {
+      .rotate-overlay{display:flex}
+    }
+    @media (max-width:420px){
+      .popup{width:110px;height:32px;font-size:11px;border-radius:6px}
+      .close-btn{width:26px;height:22px;top:3px;right:3px;font-size:12px}
+    }
+    /* 音乐控制样式微调 */
+    #bg-audio{position:fixed;left:8px;bottom:8px;z-index:300000;width:180px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,0.12);}
+  </style>
+</head>
+<body>
+<div class="rotate-overlay">建议竖屏查看：请将手机旋转为纵向以获得最佳体验</div>
+
+<audio id="bg-audio" src="https://sf5-hl-cdn-tos.douyinstatic.com/obj/ies-music/7499771397531503370.mp3" loop preload="auto" controls></audio>
+
+<script>
+(() => {
+  const tips = ['💗','喜','欢','你','天','天','开','心'];
+  let tipIndex = 0;
+
+  const bgColors = ['#ffd6e7','#cfe9ff','#dff7d6','#f3e8ff','#fff7c6','#e6d0ff','#ffdfd0','#e0ffff','#ffeef6'];
+
+  let WINDOW_W = 120, WINDOW_H = 32;
+  const AUTO_CLOSE_MS = 60_000;
+
+  let createdPopups = [];
+  let generationTimers = [];
+  let stopGeneration = false;
+
+  const rand = a => a[Math.floor(Math.random()*a.length)];
+  const audioEl = () => document.getElementById('bg-audio');
+
+  function computeScreenAdaptation() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const fontSize = Math.max(10, Math.min(18, Math.round(w * 0.032)));
+    document.documentElement.style.setProperty('--popup-font-size', fontSize + 'px');
+
+    const charWidth = Math.round(fontSize * 1.05);
+    const pw = charWidth * 1 + 12;
+    const ph = Math.max(24, Math.round(fontSize + 8));
+    WINDOW_W = pw;
+    WINDOW_H = ph;
+
+    const margin = Math.max(12, Math.round(Math.min(w, h) * 0.08));
+    const centerX = Math.round(Math.max(margin + WINDOW_W/2, Math.min(w - margin - WINDOW_W/2, w/2)));
+    const centerY = Math.round(Math.max(margin + WINDOW_H/2, Math.min(h - margin - WINDOW_H/2, h/2)));
+    return { w, h, margin, centerX, centerY };
+  }
+
+  function cleanAll() {
+    generationTimers.forEach(t=>clearTimeout(t));
+    generationTimers = [];
+    createdPopups.forEach(it => {
+      clearTimeout(it.tid);
+      if (it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el);
+    });
+    createdPopups = [];
+    stopGeneration = false;
+  }
+
+  function createTipPopup(x,y){
+    if (stopGeneration) return null;
+    const adapt = computeScreenAdaptation();
+    const safeX = Math.max(adapt.margin, Math.min(x, adapt.w - adapt.margin - WINDOW_W));
+    const safeY = Math.max(adapt.margin, Math.min(y, adapt.h - adapt.margin - WINDOW_H));
+
+    const el = document.createElement('div');
+    el.className = 'popup';
+    el.style.left = Math.round(safeX) + 'px';
+    el.style.top = Math.round(safeY) + 'px';
+    el.style.width = WINDOW_W + 'px';
+    el.style.height = WINDOW_H + 'px';
+    el.style.background = rand(bgColors);
+    el.style.zIndex = 1000 + createdPopups.length;
+    el.style.fontSize = getComputedStyle(document.documentElement).getPropertyValue('--popup-font-size');
+
+    const txt = document.createElement('div');
+    txt.className = 'popup-text';
+    const full = (tips[tipIndex % tips.length] || '') + '';
+    tipIndex = (tipIndex + 1) % tips.length;
+    txt.innerText = Array.from(full).slice(0, 1).join('');
+    el.appendChild(txt);
+
+    document.body.appendChild(el);
+    requestAnimationFrame(()=> el.style.opacity = '1');
+
+    const tid = setTimeout(()=> { if(el.parentNode) el.parentNode.removeChild(el); }, AUTO_CLOSE_MS);
+    createdPopups.push({el, tid});
+    return el;
+  }
+
+  function heartPoints(n, screen_w, screen_h, margin=12, center_x=null, center_y=null){
+    const pts = [];
+    for(let i=0;i<n;i++){
+      const t = 2*Math.PI*i/n;
+      let x = 16*Math.pow(Math.sin(t),3);
+      let y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+      pts.push([x,y]);
+    }
+    const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+    const min_x = Math.min(...xs), max_x = Math.max(...xs);
+    const min_y = Math.min(...ys), max_y = Math.max(...ys);
+    const avail_w = screen_w - 2 * margin;
+    const avail_h = screen_h - 2 * margin;
+    const scale_x = (max_x !== min_x) ? (avail_w / (max_x - min_x)) : 1.0;
+    const scale_y = (max_y !== min_y) ? (avail_h / (max_y - min_y)) : 1.0;
+    const scale = Math.min(scale_x, scale_y) * 0.60;
+    const cx = (center_x !== null) ? center_x : screen_w/2;
+    const cy = (center_y !== null) ? center_y : screen_h/2;
+    const normalized = [];
+    for (const [x,y] of pts){
+      let px = cx + (x - (min_x + max_x)/2) * scale;
+      let py = cy - (y - (min_y + max_y)/2) * scale;
+      px = Math.max(margin, Math.min(px, screen_w - margin - WINDOW_W));
+      py = Math.max(margin, Math.min(py, screen_h - margin - WINDOW_H));
+      normalized.push([px, py]);
+    }
+    return normalized;
+  }
+
+  function spawnHeartPopups(centerX=null, centerY=null){
+    generationTimers.forEach(t=>clearTimeout(t));
+    generationTimers = [];
+    stopGeneration = false;
+
+    const adapt = computeScreenAdaptation();
+    const screen_w = adapt.w, screen_h = adapt.h, margin = adapt.margin;
+    const cx = (centerX !== null) ? Math.max(margin + WINDOW_W/2, Math.min(centerX, screen_w - margin - WINDOW_W/2)) : adapt.centerX;
+    const cy = (centerY !== null) ? Math.max(margin + WINDOW_H/2, Math.min(centerY, screen_h - margin - WINDOW_H/2)) : adapt.centerY;
+
+    const estimated = Math.floor((screen_w * screen_h) / (WINDOW_W * WINDOW_H * 0.7));
+    const num_popups = Math.max(80, Math.min(600, estimated));
+    const pts = heartPoints(num_popups, screen_w, screen_h, Math.max(12, margin), cx, cy);
+
+    const delay_ms_step = 90;
+    for (let i=0;i<pts.length;i++){
+      const [x,y] = pts[i];
+      const jitter_x = (Math.random()*4 - 2);
+      const jitter_y = (Math.random()*3 - 1.5);
+      const px = x + jitter_x;
+      const py = y + jitter_y;
+      const timer = setTimeout(()=> { if(!stopGeneration) createTipPopup(px, py); }, i * delay_ms_step);
+      generationTimers.push(timer);
+    }
+
+    const totalDelay = pts.length * delay_ms_step;
+    const cleanupTimer = setTimeout(()=> {
+      stopGeneration = true;
+      generationTimers.forEach(t=>clearTimeout(t));
+      generationTimers = [];
+      setTimeout(cleanAll, AUTO_CLOSE_MS + 800);
+    }, totalDelay + 200);
+    generationTimers.push(cleanupTimer);
+  }
+
+  function createFirstPopup(){
+    cleanAll();
+    const adapt = computeScreenAdaptation();
+    const x = Math.floor(Math.max(adapt.margin, adapt.centerX - WINDOW_W/2));
+    const y = Math.floor(Math.max(adapt.margin, adapt.centerY - WINDOW_H/2 - Math.max(48, WINDOW_H*2)));
+    const el = document.createElement('div');
+    el.className = 'popup first';
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.width = WINDOW_W + 'px'; el.style.height = WINDOW_H + 'px';
+    el.style.background = rand(bgColors); el.style.zIndex = 200000;
+    el.style.touchAction = 'manipulation';
+    el.style.fontSize = getComputedStyle(document.documentElement).getPropertyValue('--popup-font-size');
+
+    const closeBtn = document.createElement('div');
+    closeBtn.className = 'close-btn'; closeBtn.innerText = '开始';
+    el.appendChild(closeBtn);
+
+    const label = document.createElement('div');
+    label.className = 'popup-text';
+    const firstFull = (tips[tipIndex % tips.length] || '') + '';
+    tipIndex = (tipIndex + 1) % tips.length;
+    label.innerText = Array.from(firstFull).slice(0,1).join('');
+    label.style.color = '#111';
+    el.appendChild(label);
+
+    document.body.appendChild(el);
+
+    const start = () => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      try { const a = audioEl(); if (a) a.play().catch(()=>{}); } catch(e){}
+      const adaptNow = computeScreenAdaptation();
+      spawnHeartPopups(adaptNow.centerX, adaptNow.centerY);
+    };
+    closeBtn.addEventListener('click', start, {passive:true});
+    closeBtn.addEventListener('touchend', (e)=>{ e.preventDefault(); start(); }, {passive:false});
+
+    const ft = setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); }, AUTO_CLOSE_MS);
+    generationTimers.push(ft);
+  }
+
+  let resizeTimer = null;
+  function onResizeOrOrientation(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{
+      cleanAll();
+      createFirstPopup();
+    }, 200);
+  }
+  window.addEventListener('resize', onResizeOrOrientation, {passive:true});
+  window.addEventListener('orientationchange', onResizeOrOrientation, {passive:true});
+
+  createFirstPopup();
+  window.addEventListener('beforeunload', cleanAll);
+})();
+</script>
+</body>
+</html>

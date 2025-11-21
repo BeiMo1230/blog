@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>立冬 · 为你留一盏温暖</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;
+  font-family:"STKaiti","KaiTi","Ma Shan Zheng",cursive,system-ui,-apple-system,sans-serif;
+  background:#0a1628;color:#fff
+}
+
+/* 🌌 深邃夜空背景 */
+.scene{position:relative;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%, #1a2a4a 0%, #0d1827 40%, #050a15 100%);
+}
+
+/* 🌕 温暖月光 */
+.moon{position:absolute;right:15%;top:12%;width:120px;height:120px;
+  background:radial-gradient(circle at 35% 35%, #fff8e1, #ffeaa7 60%, #fdcb6e 100%);
+  border-radius:50%;box-shadow:0 0 40px rgba(253,203,110,.6), 0 0 80px rgba(253,203,110,.3);
+  animation:moonGlow 8s ease-in-out infinite;
+}
+@keyframes moonGlow{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.05);opacity:1}}
+
+.moon::after{content:"";position:absolute;inset:-50%;
+  background:radial-gradient(circle at 50% 50%, rgba(253,203,110,.15), transparent 60%);
+  border-radius:50%;animation:halo 12s linear infinite
+}
+@keyframes halo{0%{transform:scale(1) rotate(0deg)}100%{transform:scale(1.2) rotate(360deg)}}
+
+/* ✨ 星空 */
+.stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+  opacity:0;animation:starTwinkle var(--duration) ease-in-out var(--delay) infinite;
+  box-shadow:0 0 3px rgba(255,255,255,.8)
+}
+@keyframes starTwinkle{
+  0%,100%{opacity:0;transform:scale(.5)}
+  50%{opacity:var(--brightness);transform:scale(1)}
+}
+
+/* 🌨️ 飘雪 */
+.snow-container{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snowflake{position:absolute;top:-10px;color:#fff;opacity:.8;
+  animation:snowfall var(--fall-duration) linear var(--delay) infinite;
+  text-shadow:0 0 8px rgba(255,255,255,.8);font-size:var(--size);
+  user-select:none
+}
+@keyframes snowfall{
+  0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:.8}
+  100%{transform:translateY(100vh) translateX(var(--sway)) rotate(360deg);opacity:.3}
+}
+
+/* 💫 流星 */
+.shooting-stars{position:absolute;inset:0;pointer-events:none}
+.shooting-star{position:absolute;width:3px;height:3px;background:#fff;
+  border-radius:50%;opacity:0;animation:shoot var(--duration) ease-out var(--delay) infinite;
+  box-shadow:0 0 8px #fff, -150px 0 20px 2px rgba(255,255,255,.2)
+}
+@keyframes shoot{
+  0%{opacity:1;transform:translate(0,0)}
+  100%{opacity:0;transform:translate(-200px,200px)}
+}
+
+/* 📜 诗句卡片 */
+.poem-container{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:90%;max-width:600px;text-align:center;z-index:10;perspective:1000px
+}
+.poem-line{opacity:0;font-size:clamp(20px,5vw,36px);font-weight:400;
+  color:#fff;text-shadow:0 2px 20px rgba(253,203,110,.4), 0 0 40px rgba(255,255,255,.3);
+  padding:20px 30px;margin:10px 0;border-radius:20px;
+  background:rgba(255,255,255,.08);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.15);letter-spacing:.05em;
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  white-space:nowrap;width:auto;min-width:300px
+}
+
+/* 🎭 多种飞入动画 */
+.poem-line.fly-left{animation:flyInLeft .6s ease-out forwards}
+.poem-line.fly-right{animation:flyInRight .6s ease-out forwards}
+.poem-line.fly-top{animation:flyInTop .6s ease-out forwards}
+.poem-line.fly-bottom{animation:flyInBottom .6s ease-out forwards}
+.poem-line.zoom-in{animation:zoomIn .6s ease-out forwards}
+.poem-line.rotate-in{animation:rotateIn .6s ease-out forwards}
+.poem-line.flip-in{animation:flipIn .6s ease-out forwards}
+.poem-line.bounce-in{animation:bounceIn .7s cubic-bezier(0.68,-0.55,0.265,1.55) forwards}
+
+.poem-line.exit{animation:fadeOutQuick .4s ease-in forwards}
+
+/* 从左侧飞入 */
+@keyframes flyInLeft{
+  0%{opacity:0;transform:translate(-150%,-50%) scale(.8) rotate(-10deg);filter:blur(5px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:blur(0)}
+}
+
+/* 从右侧飞入 */
+@keyframes flyInRight{
+  0%{opacity:0;transform:translate(50%,-50%) scale(.8) rotate(10deg);filter:blur(5px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:blur(0)}
+}
+
+/* 从上方飞入 */
+@keyframes flyInTop{
+  0%{opacity:0;transform:translate(-50%,-150%) scale(.7);filter:blur(8px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+}
+
+/* 从下方飞入 */
+@keyframes flyInBottom{
+  0%{opacity:0;transform:translate(-50%,50%) scale(.7);filter:blur(8px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+}
+
+/* 缩放飞入 */
+@keyframes zoomIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3);filter:blur(10px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+}
+
+/* 旋转飞入 */
+@keyframes rotateIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-180deg);filter:blur(8px)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:blur(0)}
+}
+
+/* 3D翻转飞入 */
+@keyframes flipIn{
+  0%{opacity:0;transform:translate(-50%,-50%) rotateY(90deg) scale(.8);filter:blur(5px)}
+  100%{opacity:1;transform:translate(-50%,-50%) rotateY(0) scale(1);filter:blur(0)}
+}
+
+/* 弹跳飞入 */
+@keyframes bounceIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3);filter:blur(10px)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.1);filter:blur(0)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+}
+
+/* 快速淡出 */
+@keyframes fadeOutQuick{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.9);filter:blur(3px)}
+}
+
+/* 🏮 温暖灯光装饰 */
+.lantern{position:absolute;width:60px;height:80px;
+  background:linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 50%, #c44569 100%);
+  border-radius:8px;box-shadow:0 0 30px rgba(255,107,107,.6), inset 0 -10px 20px rgba(0,0,0,.2);
+  animation:lanternSwing var(--swing-duration) ease-in-out var(--delay) infinite;
+}
+.lantern::before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);
+  width:2px;height:15px;background:rgba(255,255,255,.3)
+}
+.lantern::after{content:"";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
+  width:50px;height:10px;background:linear-gradient(180deg, rgba(255,107,107,.6), transparent);
+  border-radius:50%;filter:blur(5px)
+}
+@keyframes lanternSwing{
+  0%,100%{transform:rotate(var(--swing-start))}
+  50%{transform:rotate(var(--swing-end))}
+}
+
+.lantern.left{left:10%;top:8%;--swing-duration:4s;--delay:0s;--swing-start:-3deg;--swing-end:3deg}
+.lantern.right{right:10%;top:15%;--swing-duration:4.5s;--delay:.5s;--swing-start:3deg;--swing-end:-3deg}
+
+/* 🎆 粒子光晕 */
+.particles{position:absolute;inset:0;pointer-events:none}
+.particle{position:absolute;width:4px;height:4px;background:#ffeaa7;
+  border-radius:50%;opacity:0;animation:particleFloat var(--duration) ease-in-out var(--delay) infinite;
+  box-shadow:0 0 10px rgba(255,234,167,.6)
+}
+@keyframes particleFloat{
+  0%{opacity:0;transform:translateY(0) scale(.5)}
+  50%{opacity:.8;transform:translateY(-50px) scale(1)}
+  100%{opacity:0;transform:translateY(-100px) scale(.3)}
+}
+
+/* 🎯 终幕标题 */
+.final-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:clamp(28px,7vw,48px);font-weight:600;letter-spacing:.08em;
+  background:linear-gradient(135deg, #ffeaa7, #fdcb6e, #ff6b6b);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 4px 30px rgba(253,203,110,.5);opacity:0;z-index:20;
+  white-space:nowrap;animation:finalAppear 1.5s ease-out forwards
+}
+@keyframes finalAppear{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotateY(90deg);filter:blur(15px)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotateY(0);filter:blur(0)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+}
+
+/* 🔄 重放按钮 */
+.replay-btn{position:absolute;right:20px;bottom:20px;padding:12px 24px;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);border-radius:30px;color:#fff;
+  font-size:16px;cursor:pointer;transition:all .3s;z-index:30;
+  box-shadow:0 4px 15px rgba(0,0,0,.2)
+}
+.replay-btn:hover{background:rgba(255,255,255,.2);transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(255,255,255,.2)
+}
+
+/* 📱 响应式 */
+@media(max-width:600px){
+  .moon{width:80px;height:80px;right:10%;top:8%}
+  .lantern{width:40px;height:60px}
+  .poem-line{min-width:200px;font-size:clamp(16px,4.5vw,24px)}
+}
+
+/* 🎨 辅助装饰 - 雪堆底部 */
+.snow-ground{position:absolute;bottom:0;left:0;right:0;height:100px;
+  background:linear-gradient(to top, rgba(255,255,255,.15), transparent);
+  pointer-events:none
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <!-- 月亮 -->
+  <div class="moon"></div>
+  
+  <!-- 灯笼 -->
+  <div class="lantern left"></div>
+  <div class="lantern right"></div>
+  
+  <!-- 星空 -->
+  <div class="stars" id="stars"></div>
+  
+  <!-- 飘雪 -->
+  <div class="snow-container" id="snow"></div>
+  
+  <!-- 流星 -->
+  <div class="shooting-stars" id="shooting-stars"></div>
+  
+  <!-- 粒子光晕 -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- 诗句容器 -->
+  <div class="poem-container" id="poem-container"></div>
+  
+  <!-- 雪地 -->
+  <div class="snow-ground"></div>
+  
+  <!-- 终幕标题 -->
+  <div class="final-title" id="final-title" style="display:none">立冬 · 我想和你一直在一起</div>
+  
+  <!-- 重放按钮 -->
+  <button class="replay-btn" id="replay-btn">重放 ⟳</button>
+  </div>
+
+<script>
+// 🎬 配置
+const poems = [
+  '雪花轻落，心事也变得温柔',
+  '手心的温度，刚好能融化冬天',
+  '风有寒意，但我有你',
+  '星光和你，都在这个冬夜闪烁',
+  '白雪覆盖大地，而我只想拥抱你',
+  '想和你，在炉火旁说尽余生的温柔',
+  '你的名字，比热可可更暖',
+  '冬夜的梦里，都是你浅浅的笑',
+  '如果冬天有声音，那一定是你的呼吸',
+  '这个冬天，有你，就不再需要春天'
+];
+
+
+let currentAnimation = null;
+
+// ✨ 生成星空
+function createStars() {
+  const container = document.getElementById('stars');
+  container.innerHTML = '';
+  for(let i = 0; i < 150; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 80 + '%';
+    star.style.setProperty('--duration', (2 + Math.random() * 4) + 's');
+    star.style.setProperty('--delay', Math.random() * 5 + 's');
+    star.style.setProperty('--brightness', (.3 + Math.random() * .7));
+    container.appendChild(star);
+  }
+}
+
+// 🌨️ 生成飘雪
+function createSnow() {
+  const container = document.getElementById('snow');
+  container.innerHTML = '';
+  const snowflakes = ['❄', '❅', '❆'];
+  for(let i = 0; i < 50; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+    flake.style.left = Math.random() * 100 + '%';
+    flake.style.setProperty('--size', (12 + Math.random() * 12) + 'px');
+    flake.style.setProperty('--fall-duration', (10 + Math.random() * 10) + 's');
+    flake.style.setProperty('--delay', Math.random() * 5 + 's');
+    flake.style.setProperty('--sway', (Math.random() * 100 - 50) + 'px');
+    container.appendChild(flake);
+  }
+}
+
+// 💫 生成流星
+function createShootingStars() {
+  const container = document.getElementById('shooting-stars');
+  function addStar() {
+    const star = document.createElement('div');
+    star.className = 'shooting-star';
+    star.style.left = (50 + Math.random() * 50) + '%';
+    star.style.top = Math.random() * 30 + '%';
+    star.style.setProperty('--duration', (1 + Math.random() * 1.5) + 's');
+    star.style.setProperty('--delay', '0s');
+    container.appendChild(star);
+    setTimeout(() => star.remove(), 3000);
+  }
+  addStar();
+  setInterval(addStar, 5000);
+}
+
+// 🎆 生成粒子
+function createParticles() {
+  const container = document.getElementById('particles');
+  container.innerHTML = '';
+  for(let i = 0; i < 30; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.bottom = Math.random() * 30 + '%';
+    particle.style.setProperty('--duration', (3 + Math.random() * 4) + 's');
+    particle.style.setProperty('--delay', Math.random() * 5 + 's');
+    container.appendChild(particle);
+  }
+}
+
+// 📜 播放诗句 - 8种动画轮流
+async function playPoem() {
+  const container = document.getElementById('poem-container');
+  const finalTitle = document.getElementById('final-title');
+  
+  container.innerHTML = '';
+  finalTitle.style.display = 'none';
+  
+  // 8种飞入动画
+  const animations = [
+    'fly-left', 'fly-right', 'fly-top', 'fly-bottom',
+    'zoom-in', 'rotate-in', 'flip-in', 'bounce-in'
+  ];
+  
+  for(let i = 0; i < poems.length; i++) {
+    const line = document.createElement('div');
+    line.className = 'poem-line';
+    line.textContent = poems[i];
+    container.appendChild(line);
+    
+    // 随机选择动画（或按顺序）
+    const animClass = animations[i % animations.length];
+    
+    // 飞入动画
+    await new Promise(resolve => {
+      setTimeout(() => {
+        line.classList.add(animClass);
+        resolve();
+      }, 50);
+    });
+    
+    // 停留1.2秒
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    
+    // 快速淡出
+    line.classList.add('exit');
+    await new Promise(resolve => setTimeout(resolve, 400));
+    line.remove();
+    
+    // 间隔200ms
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  
+  // 显示终幕标题
+  finalTitle.style.display = 'block';
+}
+
+// 🎬 初始化场景
+function initScene() {
+  createStars();
+  createSnow();
+  createShootingStars();
+  createParticles();
+  playPoem();
+}
+
+// 🔄 重放
+document.getElementById('replay-btn').addEventListener('click', () => {
+  initScene();
+});
+
+// 启动
+initScene();
+</script>
+</body>
+</html>
+
